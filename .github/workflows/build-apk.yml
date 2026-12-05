@@ -1,4 +1,4 @@
-name: Build Selah APK
+name: Build GW Study Bible APK
 on:
   push:
     branches: [main]
@@ -19,7 +19,7 @@ jobs:
       - name: Create Android project
         run: |
           npx cap add android
-          npx capacitor-assets generate --android --iconBackgroundColor '#8f1d2c' --splashBackgroundColor '#8f1d2c'
+          npx capacitor-assets generate --android --iconBackgroundColor '#8f1d2c' --splashBackgroundColor '#1e409b' --splashBackgroundColorDark '#1e409b'
           npx cap sync android
       - name: Build APK
         working-directory: android
@@ -33,6 +33,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Selah build ${{ github.run_number }}
+          name: GW Study Bible build ${{ github.run_number }}
           files: Selah.apk
           make_latest: true

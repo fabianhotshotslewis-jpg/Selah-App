@@ -1,6 +1,6 @@
 {
   "appId": "com.selah.worship",
-  "appName": "Selah",
+  "appName": "GW Study Bible",
   "webDir": "www",
-  "android": { "backgroundColor": "#8f1d2c" }
+  "android": { "backgroundColor": "#1e409b" }
 }

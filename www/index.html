@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Selah Worship &amp; Study</title>
+<title>God's Word Study Bible</title>
 <style>
 @font-face{font-family:'Literata';src:url(fonts/literata-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Literata';src:url(fonts/literata-latin-ext-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2C60-2C7F,U+A720-A7FF}
@@ -44,7 +44,7 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 #refBtn{font-weight:600;white-space:nowrap}
 </style>
 <header class="top">
-  <div class="brand">Selah<small>Worship &amp; study</small></div>
+  <div class="brand">God's Word<small>Study Bible</small></div>
   <button id="refBtn" aria-label="Choose book and chapter">John 3</button>
   <select id="trSel" aria-label="Translation"></select>
 </header>
@@ -53,8 +53,8 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 .app{display:grid;grid-template-columns:minmax(0,1fr);max-width:1320px;margin:0 auto;padding-bottom:84px}
 @media(min-width:1000px){.app.study-open{grid-template-columns:minmax(0,1fr) 440px}}
 .view{padding:clamp(18px,3vw,40px) max(4vw,16px)}
-.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{border:0;border-radius:0;background:none;min-height:60px;font-size:13px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{border:0;border-radius:0;background:none;min-height:60px;font-size:12px;padding:0 2px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .tabs button svg{width:22px;height:22px}
 .tabs button[aria-current=page]{color:var(--rib)}
 </style>
@@ -86,7 +86,7 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
     <div class="scripture" id="chText"><p class="loading">Opening the scroll…</p></div>
     <div class="pager"><button id="prevCh">← Previous</button><button id="nextCh">Next →</button></div>
     <p class="small mute" style="margin-top:24px">Tap any verse for cross references, the Hebrew or Greek words, other translations, an explanation and Tomorrow's World resources.</p>
-    <p class="small mute">Texts: public-domain translations. Cross references: OpenBible.info (CC BY). Hebrew &amp; Greek: STEPBible.org TAHOT/TAGNT (CC BY). Lexicon: Strong's via Open Scriptures (CC BY-SA). Selah is not affiliated with Tomorrow's World.</p>
+    <p class="small mute">Texts: public-domain translations. Cross references: OpenBible.info (CC BY). Hebrew &amp; Greek: STEPBible.org TAHOT/TAGNT (CC BY). Lexicon: Strong's via Open Scriptures (CC BY-SA). God's Word Study Bible is not affiliated with Tomorrow's World.</p>
   </div>
 </section>
 
@@ -162,6 +162,37 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 .pr.done .pt{text-decoration:line-through;color:var(--mute)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button[aria-pressed=true]{background:var(--rib);color:#fff;border-color:var(--rib)}
 </style>
+<style>
+.svc{max-width:820px;margin:0 auto;display:grid;gap:16px}
+.svcform{display:grid;gap:14px}
+.svcform label{font-weight:600;font-size:14px;display:grid;gap:6px}
+.svcform h3{margin:6px 0 0;font:600 20px Literata,serif;color:var(--rib)}
+.scr{border-left:3px solid var(--gilt);padding:6px 0 6px 12px;margin:8px 0}
+.scr .rh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scr .rh b{color:var(--rib)}
+.scr .tx{font:17px/1.65 Literata,serif}
+.scr .tx sup{font:600 11px Figtree;color:var(--rib);margin:0 3px 0 4px}
+.svclist .it{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.svclist .it b{display:block}
+</style>
+<section class="view hide" id="v-svc">
+  <div class="svc">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Service notes</h2><button id="svcNew">+ New notes</button></div>
+    <div class="card svcform" id="svcForm">
+      <label>Date<input type="date" id="svcDate"></label>
+      <label>Topic<input id="svcTopic" placeholder="e.g. Walking by faith"></label>
+      <h3>Scriptures</h3>
+      <p class="small mute" style="margin:0">Type a reference as it is read out (John 3:16, Rom 8:28-30, Psalm 23). The verses are written out below in the translation you choose at the top.</p>
+      <form class="sform" id="svcRefForm"><input id="svcRef" placeholder="Add a scripture" autocomplete="off"><button>Add</button></form>
+      <p class="small" id="svcRefMsg" style="margin:0;color:var(--rib)"></p>
+      <div id="svcScr"></div>
+      <label>Notes<textarea id="svcBody" rows="8" placeholder="Main points, quotes, things to study later…"></textarea></label>
+      <div class="row"><span class="small mute" id="svcSaved"></span><span style="margin-left:auto" class="row"><button id="svcCopy">Copy</button><button id="svcDel">Delete</button></span></div>
+    </div>
+    <div class="card"><h3>Past services</h3><div class="svclist" id="svcList"></div></div>
+  </div>
+</section>
+
 <section class="view hide" id="v-journal">
   <div class="journal">
     <h2>Journal</h2>
@@ -252,6 +283,7 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 <nav class="tabs" id="tabs">
   <button data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Today</button>
   <button data-v="read" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/></svg>Read</button>
+  <button data-v="svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h6"/></svg>Service</button>
   <button data-v="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>Search</button>
   <button data-v="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h11a1 1 0 0 1 1 1v17l-6-3-6 3V4a1 1 0 0 1 1-1z"/></svg>Journal</button>
   <button data-v="tw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>TW</button>
@@ -278,7 +310,7 @@ const vid=(b,c,v)=>((b+1)<<16)|(c<<8)|v;
 const unv=id=>[(id>>16)-1,(id>>8)&255,id&255];
 const refStr=(b,c,v,v2)=>`${NAMES[b]} ${c}${v?':'+v:''}${v2?'–'+v2:''}`;
 const ls={get(k,d){try{const s=localStorage.getItem('selah.'+k);return s?JSON.parse(s):d}catch(e){return d}},set(k,v){try{localStorage.setItem('selah.'+k,JSON.stringify(v))}catch(e){}}};
-let U=Object.assign({hl:{},notes:{},bm:[],pr:[],plan:null,last:null,tr:'KJV'},ls.get('user',{}));
+let U=Object.assign({hl:{},notes:{},bm:[],pr:[],svc:[],plan:null,last:null,tr:'KJV'},ls.get('user',{}));
 
 /* ---------- persistence: per-person db doc, localStorage fallback ---------- */
 let dbRef=null,saveT=null,saving=false,dirty=false;
@@ -363,7 +395,7 @@ $('stBody').addEventListener('click',e=>{const l=e.target.closest('[data-l]');if
 /* ---------- Claude ---------- */
 let sampleP=null;const getSample=()=>sampleP||(sampleP=use('sample'));
 const TWNOTE="Tomorrow's World is the broadcast and magazine of the Living Church of God (tomorrowsworld.org). Summarise only positions you are confident they publish (for example: keeping the seventh-day Sabbath and the annual Holy Days of Leviticus 23, the coming Kingdom of God on earth, Bible prophecy and world events, the identity of modern Israel, rejection of the Trinity as commonly taught, God's plan of salvation pictured by the Holy Days). Say plainly when you are unsure. Never invent article titles, quotes or links. Suggest search terms for tomorrowsworld.org.";
-async function ask(prompt,out){const s=await getSample();if(!s){out.innerHTML='<p class="mute">Claude explanations need the app opened inside Claude (open the Selah link in the Claude app or claude.ai). Everything else works offline.</p>';return}
+async function ask(prompt,out){const s=await getSample();if(!s){out.innerHTML='<p class="mute">Claude explanations need the app opened inside Claude (open the God&#39;s Word Study Bible link in the Claude app or claude.ai). Everything else works offline.</p>';return}
   out.innerHTML='<p class="mute">Thinking…</p>';ask.ctl?.abort();const ctl=ask.ctl=new AbortController();
   try{const r=await s(prompt,{signal:ctl.signal,cache:false,onText:({text})=>{out.innerHTML=md(text)}});out.innerHTML=md(r.text)}
   catch(e){if(e?.name==='AbortError')return;out.innerHTML=`<p class="mute">${e?.code==='rate_limited'?'Too many requests just now. Wait a minute and try again.':e?.code==='not_granted'?'Claude is turned off for this page.':'Could not get an answer. Try again.'}</p>`}}
@@ -449,6 +481,38 @@ async function renderJournal(){const fd=ts=>new Date(ts).toLocaleDateString(unde
   const he=Object.entries(U.hl).map(([id,h])=>[+id,h]).sort((a,b)=>a[0]-b[0]);
   $('jHl').innerHTML=he.length?(await Promise.all(he.slice(0,200).map(async([id,h])=>{const [b,c,v]=unv(id);let t='';try{t=(await book(S.tr,b))[c-1][v-1]}catch(e){}return`<div class="jitem"><button class="ref" data-ref="${b}.${c}.${v}">${refStr(b,c,v)}</button><div class="v h${h}" style="cursor:default">${esc(t)}</div></div>`}))).join(''):'<p class="mute">Highlight verses from the study panel.</p>'}
 
+
+/* ---------- service notes ---------- */
+let SV=null,svT=null;
+function parseRange(q){const m=q.trim().replace(/[–—]/g,'-').match(/^(.*?)\s*(\d+)(?:\s*[:.]\s*(\d+)(?:\s*-\s*(?:(\d+)\s*[:.]\s*)?(\d+))?)?\s*$/);if(!m)return null;const b=findBook(m[1]);if(b<0||!META)return null;const c=+m[2],chs=META.books[b][1];if(c<1||c>chs.length)return null;
+  if(!m[3])return{b,c,v:1,c2:c,v2:chs[c-1]};const v=+m[3];let c2=m[4]?+m[4]:c,v2=m[5]?+m[5]:v;if(c2<c||c2>chs.length)return null;v2=Math.min(v2,chs[c2-1]);if(v<1||v>chs[c-1]||(c2===c&&v2<v))return null;return{b,c,v,c2,v2}}
+const rngStr=r=>`${NAMES[r.b]} ${r.c}${r.v===1&&r.c2===r.c&&r.v2===META.books[r.b][1][r.c-1]?'':':'+r.v+(r.c2!==r.c?'–'+r.c2+':'+r.v2:r.v2!==r.v?'–'+r.v2:'')}`;
+async function rngText(r){const bk=await book(S.tr,r.b);const out=[];for(let c=r.c;c<=r.c2;c++){const a=c===r.c?r.v:1,z=c===r.c2?r.v2:bk[c-1].length;for(let v=a;v<=z;v++)out.push([c,v,bk[c-1][v-1]||''])}return out}
+function svcSave(){if(!SV)return;SV.ts=Date.now();if(!Array.isArray(U.svc))U.svc=[];const i=U.svc.findIndex(x=>x.id===SV.id);if(i<0)U.svc.unshift(SV);else U.svc[i]=SV;save();$('svcSaved').textContent='Saved';clearTimeout(svT);svT=setTimeout(()=>$('svcSaved').textContent='',1500);renderSvcList()}
+function svcOpen(n){SV=n;$('svcDate').value=n.date;$('svcTopic').value=n.topic||'';$('svcBody').value=n.body||'';$('svcRefMsg').textContent='';renderSvcScr()}
+function svcNewNote(){svcOpen({id:Date.now().toString(36),date:ymd(new Date()),topic:'',refs:[],body:'',ts:Date.now()})}
+async function renderSvcScr(){const el=$('svcScr');if(!SV.refs.length){el.innerHTML='<p class="small mute">No scriptures yet.</p>';return}
+  const parts=await Promise.all(SV.refs.map(async(r,i)=>{let t=[];try{t=await rngText(r)}catch(e){}const multi=r.c!==r.c2;
+    return`<div class="scr"><div class="rh"><button class="ref" data-ref="${r.b}.${r.c}.${r.v}">${esc(rngStr(r))} <span class="small mute">${S.tr}</span></button><button class="chip" data-rm="${i}" aria-label="Remove ${esc(rngStr(r))}">Remove</button></div><div class="tx">${t.map(([c,v,x])=>`<sup>${multi?c+':':''}${v}</sup>${esc(x)}`).join(' ')}</div></div>`}));
+  el.innerHTML=parts.join('')}
+function renderSvcList(){const L=U.svc||[];$('svcList').innerHTML=L.length?L.map(n=>`<div class="it"><div><b>${esc(n.topic||'Untitled')}</b><span class="small mute">${esc(new Date(n.date+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))} · ${n.refs.length} scripture${n.refs.length===1?'':'s'}</span></div><button class="chip" data-open="${esc(n.id)}">${SV&&SV.id===n.id?'Open now':'Open'}</button></div>`).join(''):'<p class="mute">Notes you take are kept here, newest first.</p>'}
+function renderSvc(){if(!SV)svcNewNote();else renderSvcScr();renderSvcList()}
+$('svcNew').onclick=()=>{svcNewNote();renderSvcList();$('svcTopic').focus()};
+$('svcDate').onchange=()=>{SV.date=$('svcDate').value||ymd(new Date());svcSave()};
+let svIn=null;const deb=f=>{clearTimeout(svIn);svIn=setTimeout(f,700)};
+$('svcTopic').oninput=()=>{SV.topic=$('svcTopic').value;deb(svcSave)};
+$('svcBody').oninput=()=>{SV.body=$('svcBody').value;deb(svcSave)};
+$('svcRefForm').onsubmit=e=>{e.preventDefault();const q=$('svcRef').value.trim();if(!q)return;const added=[],bad=[];
+  q.split(/\s*[;,]\s*(?=[1-3]?\s*[A-Za-z])/).forEach(p=>{const r=parseRange(p);if(r){SV.refs.push(r);added.push(rngStr(r))}else bad.push(p)});
+  $('svcRefMsg').textContent=bad.length?`Couldn't read "${bad.join('", "')}". Try a form like Rom 8:28 or Psalm 23.`:'';
+  if(added.length){$('svcRef').value=bad.join(', ');svcSave();renderSvcScr()}};
+$('svcScr').addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){SV.refs.splice(+r.dataset.rm,1);svcSave();renderSvcScr()}});
+$('svcList').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){const n=U.svc.find(x=>x.id===o.dataset.open);if(n){svcOpen(n);renderSvcList();window.scrollTo(0,0)}}});
+$('svcDel').onclick=()=>{const b=$('svcDel');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.c='';b.textContent='Delete'},3000);return}U.svc=U.svc.filter(x=>x.id!==SV.id);save();b.dataset.c='';b.textContent='Delete';svcNewNote();renderSvcList()};
+$('svcCopy').onclick=async()=>{const parts=await Promise.all(SV.refs.map(async r=>{const t=await rngText(r);return`${rngStr(r)} (${S.tr})\n${t.map(([c,v,x])=>`${v} ${x}`).join(' ')}`}));
+  const txt=`${SV.topic||'Service notes'}\n${new Date(SV.date+'T00:00:00').toDateString()}\n\nSCRIPTURES\n${parts.join('\n\n')}\n\nNOTES\n${SV.body||''}`;
+  try{await navigator.clipboard.writeText(txt);$('svcCopy').textContent='Copied'}catch(e){$('svcCopy').textContent='Copy blocked'}setTimeout(()=>$('svcCopy').textContent='Copy',1500)};
+
 /* ---------- Tomorrow's World hub ---------- */
 const TW=[['Telecasts','Weekly programmes on prophecy, the Bible and world events.','/telecasts'],['Booklets','Free booklets on doctrine and prophecy to read online or order.','/booklets'],['Magazine','Every issue of the Tomorrow\'s World magazine.','/magazines'],['Bible Study Course','A structured, lesson-by-lesson course through the Bible.','https://online.twbiblecourse.org'],['Commentary','Short articles applying scripture to current events.','/commentary'],['News & Prophecy','World news viewed through Bible prophecy.','/news-and-prophecy'],['God\'s annual festivals','The Holy Day calendar and what each festival pictures.','/connect/gods-annual-festivals'],['Woman to Woman','Articles for Christian women and families.','/woman-to-woman'],['Webcasts','Longer video presentations.','/webcasts'],['Presentations','Live in-person events near you.','/presentations'],['Apps & podcasts','Their official apps and audio.','/our-apps'],['Order free literature','Request booklets and a magazine subscription.','/order-publications']];
 const twCard=([t,d,u])=>`<a href="${u.startsWith('http')?u:'https://www.tomorrowsworld.org'+u}" target="_blank" rel="noopener"><b>${esc(t)}</b><span>${esc(d)}</span></a>`;
@@ -456,10 +520,10 @@ $('twGrid').innerHTML=TW.map(twCard).join('');
 $('twQ').addEventListener('input',()=>{const q=$('twQ').value.trim();$('twGo').href=q?'https://www.google.com/search?q='+encodeURIComponent('site:tomorrowsworld.org '+q):'https://www.tomorrowsworld.org'});
 
 /* ---------- views & listen ---------- */
-function show(v){S.view=v;['read','today','search','journal','tw'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
-  if(v!=='read')closeStudy();if(v==='today')renderToday();if(v==='journal')renderJournal();window.scrollTo(0,0)}
+function show(v){S.view=v;['read','today','svc','search','journal','tw'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+  if(v!=='read')closeStudy();if(v==='today')renderToday();if(v==='journal')renderJournal();if(v==='svc')renderSvc();window.scrollTo(0,0)}
 $('tabs').addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(t)show(t.dataset.v)});
-$('trSel').onchange=()=>{S.tr=U.tr=$('trSel').value;save();renderChapter();if(S.sel)selectVerse(S.sel,true)};
+$('trSel').onchange=()=>{S.tr=U.tr=$('trSel').value;save();renderChapter();if(S.view==='svc'&&SV)renderSvcScr();if(S.sel)selectVerse(S.sel,true)};
 (async()=>{const t=await use('tts');if(!t){const SS=window.speechSynthesis;if(!SS)return;const B=$('listenBtn');B.classList.remove('hide');B.onclick=async()=>{if(SS.speaking){SS.cancel();B.textContent='▶ Listen';return}const bk=await book(S.tr,S.b);const parts=[`${NAMES[S.b]} chapter ${S.c}.`].concat(bk[S.c-1].filter(Boolean));B.textContent='■ Stop';parts.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang='en';if(i===parts.length-1)u.onend=()=>B.textContent='▶ Listen';SS.speak(u)})};return}const B=$('listenBtn');B.classList.remove('hide');let on=false;
   t.onState(({state})=>{on=state==='speaking'||state==='paused';B.textContent=on?'■ Stop':'▶ Listen'});
   B.onclick=async()=>{if(on){t.stop();return}try{const bk=await book(S.tr,S.b);const lines=[{text:`${NAMES[S.b]} chapter ${S.c}.`,language:'en'}].concat(bk[S.c-1].filter(Boolean).map(x=>({text:x.slice(0,1900)})));B.textContent='■ Stop';await t.speak(lines)}catch(e){B.textContent=e?.code==='not_granted'?'Audio off':'▶ Listen';if(e?.code==='not_granted')B.classList.add('hide')}}})();
