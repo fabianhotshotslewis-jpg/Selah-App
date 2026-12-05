@@ -1,0 +1,6 @@
+{
+  "appId": "com.selah.worship",
+  "appName": "Selah",
+  "webDir": "www",
+  "android": { "backgroundColor": "#8f1d2c" }
+}
