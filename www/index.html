@@ -55,7 +55,10 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 .view{padding:clamp(18px,3vw,40px) max(4vw,16px)}
 .tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{border:0;border-radius:0;background:none;min-height:60px;font-size:12px;padding:0 2px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabs button .ic{display:grid;place-items:center;width:46px;height:30px;border-radius:15px;transition:background .2s,color .2s}
 .tabs button svg{width:22px;height:22px}
+.tabs button[aria-current=page] .ic{background:color-mix(in srgb,var(--rib) 14%,transparent)}
+.tabs button[aria-current=page] svg{stroke-width:2.1}
 .tabs button[aria-current=page]{color:var(--rib)}
 </style>
 <div class="app" id="app">
@@ -82,7 +85,7 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 <section class="view" id="v-read">
   <div class="read">
     <div class="chead"><h1 id="chTitle">John 3</h1><span class="tr" id="chTr"></span>
-      <div class="acts"><button id="listenBtn" class="hide" aria-label="Read chapter aloud">▶ Listen</button></div></div>
+      <div class="acts"><a class="btnlink" id="nkjvCh" style="min-height:44px;background:transparent;color:var(--rib);border:1px solid var(--line)" target="_blank" rel="noopener" href="#">NKJV</a><button id="listenBtn" class="hide" aria-label="Read chapter aloud">▶ Listen</button></div></div>
     <div class="scripture" id="chText"><p class="loading">Opening the scroll…</p></div>
     <div class="pager"><button id="prevCh">← Previous</button><button id="nextCh">Next →</button></div>
     <p class="small mute" style="margin-top:24px">Tap any verse for cross references, the Hebrew or Greek words, other translations, an explanation and Tomorrow's World resources.</p>
@@ -172,6 +175,9 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 .scr .rh b{color:var(--rib)}
 .scr .tx{font:17px/1.65 Literata,serif}
 .scr .tx sup{font:600 11px Figtree;color:var(--rib);margin:0 3px 0 4px}
+.sref{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:22px;padding:2px 4px 2px 14px;background:var(--soft)}
+.sref .ref{font:600 16px Literata,serif;min-height:40px}
+.sref .x{border:0;background:none;min-height:36px;width:36px;padding:0;font-size:20px;color:var(--mute);border-radius:50%}
 .svclist .it{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .svclist .it b{display:block}
 </style>
@@ -182,7 +188,7 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
       <label>Date<input type="date" id="svcDate"></label>
       <label>Topic<input id="svcTopic" placeholder="e.g. Walking by faith"></label>
       <h3>Scriptures</h3>
-      <p class="small mute" style="margin:0">Type a reference as it is read out (John 3:16, Rom 8:28-30, Psalm 23). The verses are written out below in the translation you choose at the top.</p>
+      <p class="small mute" style="margin:0">Type a reference as it is read out (John 3:16, Rom 8:28-30, Psalm 23). It is saved as a link: tap it to read the passage, or open it in NKJV.</p>
       <form class="sform" id="svcRefForm"><input id="svcRef" placeholder="Add a scripture" autocomplete="off"><button>Add</button></form>
       <p class="small" id="svcRefMsg" style="margin:0;color:var(--rib)"></p>
       <div id="svcScr"></div>
@@ -285,12 +291,12 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 <div class="dlg hide" id="dlg" role="dialog" aria-modal="true"><div class="box" id="dlgBox"></div></div>
 
 <nav class="tabs" id="tabs">
-  <button data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Today</button>
-  <button data-v="read" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/></svg>Read</button>
-  <button data-v="svc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h6"/></svg>Service</button>
-  <button data-v="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>Search</button>
-  <button data-v="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h11a1 1 0 0 1 1 1v17l-6-3-6 3V4a1 1 0 0 1 1-1z"/></svg>Journal</button>
-  <button data-v="tw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>TW</button>
+  <button data-v="today"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M6.5 18a5.5 5.5 0 0 1 11 0"/><path d="M12 4v3M4.2 9.2l2 1.6M19.8 9.2l-2 1.6"/><path d="M8 21h8"/></svg></span>Today</button>
+  <button data-v="read" aria-current="page"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/><path d="M15.5 4.6V9l1.2-.9 1.2.9V4.4"/></svg></span>Bible</button>
+  <button data-v="svc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="13" height="18" rx="2"/><path d="M8 8h6M8 12h6M8 16h3"/><path d="M20.5 9.5 15 15l-2 .5.5-2L19 8a1.06 1.06 0 0 1 1.5 1.5z"/></svg></span>Service</button>
+  <button data-v="search"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5-5"/><path d="M10.5 7.5v6M8 9.6h5"/></svg></span>Search</button>
+  <button data-v="journal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.4-7.5-10A4.5 4.5 0 0 1 12 8a4.5 4.5 0 0 1 7.5 3c0 5.6-7.5 10-7.5 10z"/></svg></span>Prayer</button>
+  <button data-v="tw"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="13" rx="3"/><path d="m10.5 9 4 2.5-4 2.5z"/><path d="M8 21h8"/></svg></span>Watch</button>
 </nav>
 
 <script>
@@ -300,6 +306,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const NAMES="Genesis,Exodus,Leviticus,Numbers,Deuteronomy,Joshua,Judges,Ruth,1 Samuel,2 Samuel,1 Kings,2 Kings,1 Chronicles,2 Chronicles,Ezra,Nehemiah,Esther,Job,Psalms,Proverbs,Ecclesiastes,Song of Solomon,Isaiah,Jeremiah,Lamentations,Ezekiel,Daniel,Hosea,Joel,Amos,Obadiah,Jonah,Micah,Nahum,Habakkuk,Zephaniah,Haggai,Zechariah,Malachi,Matthew,Mark,Luke,John,Acts,Romans,1 Corinthians,2 Corinthians,Galatians,Ephesians,Philippians,Colossians,1 Thessalonians,2 Thessalonians,1 Timothy,2 Timothy,Titus,Philemon,Hebrews,James,1 Peter,2 Peter,1 John,2 John,3 John,Jude,Revelation".split(',');
 const ALIAS={ps:18,psalm:18,song:21,songs:21,sos:21,canticles:21,rev:65,revelations:65,jn:42,jhn:42,mt:39,mk:40,mrk:40,lk:41,phil:49,php:49,phlm:56,phm:56,jas:58,jud:64,judg:6,jdg:6,ezk:25,eze:25};
 const TRN={KJV:'King James Version',BSB:'Berean Standard Bible',ASV:'American Standard Version',YLT:"Young's Literal",Darby:'Darby',Webster:'Webster',AKJV:'American King James',BBE:'Bible in Basic English',Geneva1599:'Geneva Bible 1599',Rotherham:'Rotherham Emphasized'};
+const gw=(r,v="NKJV")=>`https://www.biblegateway.com/passage/?search=${encodeURIComponent(r.replace(/[–—]/g,"-"))}&version=${v}`;
 const EXT=['NKJV','NIV','ESV','NASB','NLT','AMP','CSB','NRSVUE','MSG','CEB','HCSB','LSB'];
 const VOTD=[[42,3,16],[19,3,5],[44,8,28],[22,40,31],[48,2,8],[23,29,11],[18,23,1],[39,6,33],[47,6,9],[57,11,1],[44,12,2],[5,1,9],[48,3,20],[49,4,13],[18,46,1],[39,11,28],[42,14,6],[61,1,9],[57,4,16],[44,5,8],[22,26,3],[58,1,5],[49,4,6],[24,3,23],[18,119,105],[44,8,1],[41,1,37],[42,15,5],[54,3,16],[59,5,7],[18,37,4],[44,15,13],[22,41,10],[39,5,9],[45,13,4],[64,1,24],[32,6,8],[1,20,8],[42,8,32],[46,5,17],[37,4,6],[57,13,8],[60,3,9],[45,15,58],[39,22,37],[42,11,25],[18,139,14],[65,21,4],[26,2,44],[42,1,1],[48,4,32],[51,5,16],[18,91,1],[28,2,28],[19,16,9],[44,10,9],[58,4,8],[22,53,5],[59,2,9],[65,3,20]];
 let META=null,S={tr:'KJV',b:42,c:3,sel:null,view:'read',stab:'xref'};
@@ -341,7 +348,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-ref]');if(
 
 /* ---------- reading ---------- */
 async function go(b,c,v=null,study=false){S.b=b;S.c=c;U.last=[b,c];save();show('read');await renderChapter();if(v){selectVerse(v,study);document.querySelector(`.v[data-v="${v}"]`)?.scrollIntoView({block:'start'})}else window.scrollTo(0,0)}
-async function renderChapter(){const {b,c,tr}=S;$('refBtn').textContent=`${NAMES[b]} ${c}`;$('chTitle').textContent=`${NAMES[b]} ${c}`;$('chTr').textContent=TRN[tr];
+async function renderChapter(){const {b,c,tr}=S;$('nkjvCh').href=gw(`${NAMES[b]} ${c}`);$('refBtn').textContent=`${NAMES[b]} ${c}`;$('chTitle').textContent=`${NAMES[b]} ${c}`;$('chTr').textContent=TRN[tr];
   $('chText').innerHTML='<p class="loading">Opening the scroll…</p>';
   try{const bk=await book(tr,b);const vs=bk[c-1]||[];
     $('chText').innerHTML='<p>'+vs.map((t,i)=>{const id=vid(b,c,i+1),h=U.hl[id];return t?`<span class="v${h?' h'+h:''}${S.sel===i+1?' sel':''}" data-v="${i+1}"><sup>${i+1}</sup>${esc(t)}${U.notes[id]?'<i class="nt" title="Has a note"></i>':''}</span> `:''}).join('')+'</p>'}
@@ -495,10 +502,13 @@ async function rngText(r){const bk=await book(S.tr,r.b);const out=[];for(let c=r
 function svcSave(){if(!SV)return;SV.ts=Date.now();if(!Array.isArray(U.svc))U.svc=[];const i=U.svc.findIndex(x=>x.id===SV.id);if(i<0)U.svc.unshift(SV);else U.svc[i]=SV;save();$('svcSaved').textContent='Saved';clearTimeout(svT);svT=setTimeout(()=>$('svcSaved').textContent='',1500);renderSvcList()}
 function svcOpen(n){SV=n;$('svcDate').value=n.date;$('svcTopic').value=n.topic||'';$('svcBody').value=n.body||'';$('svcRefMsg').textContent='';renderSvcScr()}
 function svcNewNote(){svcOpen({id:Date.now().toString(36),date:ymd(new Date()),topic:'',refs:[],body:'',ts:Date.now()})}
-async function renderSvcScr(){const el=$('svcScr');if(!SV.refs.length){el.innerHTML='<p class="small mute">No scriptures yet.</p>';return}
-  const parts=await Promise.all(SV.refs.map(async(r,i)=>{let t=[];try{t=await rngText(r)}catch(e){}const multi=r.c!==r.c2;
-    return`<div class="scr"><div class="rh"><button class="ref" data-ref="${r.b}.${r.c}.${r.v}">${esc(rngStr(r))} <span class="small mute">${S.tr}</span></button><button class="chip" data-rm="${i}" aria-label="Remove ${esc(rngStr(r))}">Remove</button></div><div class="tx">${t.map(([c,v,x])=>`<sup>${multi?c+':':''}${v}</sup>${esc(x)}`).join(' ')}</div></div>`}));
-  el.innerHTML=parts.join('')}
+function renderSvcScr(){const el=$('svcScr');if(!SV.refs.length){el.innerHTML='<p class="small mute">No scriptures yet.</p>';return}
+  el.innerHTML='<div class="chips scrl">'+SV.refs.map((r,i)=>`<span class="sref"><button class="ref" data-pass="${i}">${esc(rngStr(r))}</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(rngStr(r))}">×</button></span>`).join('')+'</div>'}
+async function openPassage(r){openDlg('<p class="loading">Opening…</p>');let t=[];try{t=await rngText(r)}catch(e){}const multi=r.c!==r.c2,ref=rngStr(r);
+  openDlg(`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-family:Literata,serif">${esc(ref)}</h2><button data-close>Close</button></div>
+  <p class="small mute">${esc(TRN[S.tr])} · change the translation at the top of the app</p>
+  <div class="scr"><div class="tx">${t.map(([c,v,x])=>`<sup>${multi?c+':':''}${v}</sup>${esc(x)}`).join(' ')}</div></div>
+  <div class="row" style="margin-top:12px"><a class="btnlink" href="${gw(ref)}" target="_blank" rel="noopener">Read in NKJV</a><button data-ref="${r.b}.${r.c}.${r.v}">Open in Bible</button></div>`)}
 function renderSvcList(){const L=U.svc||[];$('svcList').innerHTML=L.length?L.map(n=>`<div class="it"><div><b>${esc(n.topic||'Untitled')}</b><span class="small mute">${esc(new Date(n.date+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))} · ${n.refs.length} scripture${n.refs.length===1?'':'s'}</span></div><button class="chip" data-open="${esc(n.id)}">${SV&&SV.id===n.id?'Open now':'Open'}</button></div>`).join(''):'<p class="mute">Notes you take are kept here, newest first.</p>'}
 function renderSvc(){if(!SV)svcNewNote();else renderSvcScr();renderSvcList()}
 $('svcNew').onclick=()=>{svcNewNote();renderSvcList();$('svcTopic').focus()};
@@ -510,11 +520,11 @@ $('svcRefForm').onsubmit=e=>{e.preventDefault();const q=$('svcRef').value.trim()
   q.split(/\s*[;,]\s*(?=[1-3]?\s*[A-Za-z])/).forEach(p=>{const r=parseRange(p);if(r){SV.refs.push(r);added.push(rngStr(r))}else bad.push(p)});
   $('svcRefMsg').textContent=bad.length?`Couldn't read "${bad.join('", "')}". Try a form like Rom 8:28 or Psalm 23.`:'';
   if(added.length){$('svcRef').value=bad.join(', ');svcSave();renderSvcScr()}};
-$('svcScr').addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){SV.refs.splice(+r.dataset.rm,1);svcSave();renderSvcScr()}});
+$('svcScr').addEventListener('click',e=>{const p=e.target.closest('[data-pass]');if(p){openPassage(SV.refs[+p.dataset.pass]);return}const r=e.target.closest('[data-rm]');if(r){SV.refs.splice(+r.dataset.rm,1);svcSave();renderSvcScr()}});
 $('svcList').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){const n=U.svc.find(x=>x.id===o.dataset.open);if(n){svcOpen(n);renderSvcList();window.scrollTo(0,0)}}});
 $('svcDel').onclick=()=>{const b=$('svcDel');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.c='';b.textContent='Delete'},3000);return}U.svc=U.svc.filter(x=>x.id!==SV.id);save();b.dataset.c='';b.textContent='Delete';svcNewNote();renderSvcList()};
-$('svcCopy').onclick=async()=>{const parts=await Promise.all(SV.refs.map(async r=>{const t=await rngText(r);return`${rngStr(r)} (${S.tr})\n${t.map(([c,v,x])=>`${v} ${x}`).join(' ')}`}));
-  const txt=`${SV.topic||'Service notes'}\n${new Date(SV.date+'T00:00:00').toDateString()}\n\nSCRIPTURES\n${parts.join('\n\n')}\n\nNOTES\n${SV.body||''}`;
+$('svcCopy').onclick=async()=>{const refs=SV.refs.map(r=>`${rngStr(r)} - ${gw(rngStr(r))}`);
+  const txt=`${SV.topic||'Service notes'}\n${new Date(SV.date+'T00:00:00').toDateString()}\n\nSCRIPTURES\n${refs.join('\n')}\n\nNOTES\n${SV.body||''}`;
   try{await navigator.clipboard.writeText(txt);$('svcCopy').textContent='Copied'}catch(e){$('svcCopy').textContent='Copy blocked'}setTimeout(()=>$('svcCopy').textContent='Copy',1500)};
 
 /* ---------- Tomorrow's World hub ---------- */
@@ -528,7 +538,7 @@ $('twQ').addEventListener('input',()=>{const q=$('twQ').value.trim();$('twGo').h
 function show(v){S.view=v;['read','today','svc','search','journal','tw'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
   if(v!=='read')closeStudy();if(v==='today')renderToday();if(v==='journal')renderJournal();if(v==='svc')renderSvc();window.scrollTo(0,0)}
 $('tabs').addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(t)show(t.dataset.v)});
-$('trSel').onchange=()=>{S.tr=U.tr=$('trSel').value;save();renderChapter();if(S.view==='svc'&&SV)renderSvcScr();if(S.sel)selectVerse(S.sel,true)};
+$('trSel').onchange=()=>{S.tr=U.tr=$('trSel').value;save();renderChapter();if(S.sel)selectVerse(S.sel,true)};
 (async()=>{const t=await use('tts');if(!t){const SS=window.speechSynthesis;if(!SS)return;const B=$('listenBtn');B.classList.remove('hide');B.onclick=async()=>{if(SS.speaking){SS.cancel();B.textContent='▶ Listen';return}const bk=await book(S.tr,S.b);const parts=[`${NAMES[S.b]} chapter ${S.c}.`].concat(bk[S.c-1].filter(Boolean));B.textContent='■ Stop';parts.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang='en';if(i===parts.length-1)u.onend=()=>B.textContent='▶ Listen';SS.speak(u)})};return}const B=$('listenBtn');B.classList.remove('hide');let on=false;
   t.onState(({state})=>{on=state==='speaking'||state==='paused';B.textContent=on?'■ Stop':'▶ Listen'});
   B.onclick=async()=>{if(on){t.stop();return}try{const bk=await book(S.tr,S.b);const lines=[{text:`${NAMES[S.b]} chapter ${S.c}.`,language:'en'}].concat(bk[S.c-1].filter(Boolean).map(x=>({text:x.slice(0,1900)})));B.textContent='■ Stop';await t.speak(lines)}catch(e){B.textContent=e?.code==='not_granted'?'Audio off':'▶ Listen';if(e?.code==='not_granted')B.classList.add('hide')}}})();
