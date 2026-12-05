@@ -72,7 +72,7 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 .chead h1{font:600 clamp(32px,6vw,48px)/1.05 Literata,serif}
 .chead .tr{color:var(--mute);font-size:14px}
 .chead .acts{margin-left:auto;display:flex;gap:6px}
-.scripture{font:400 clamp(18px,2.2vw,20px)/1.85 Literata,serif}
+.scripture{font:400 calc(clamp(18px,2.2vw,20px) * var(--fs,1))/1.85 Literata,serif}
 .v{cursor:pointer;border-radius:4px;padding:1px 0;transition:background .15s}
 .v sup{font:600 11px Figtree;color:var(--rib);margin:0 3px 0 6px;vertical-align:4px}
 .v:hover{background:var(--soft)}
@@ -82,10 +82,10 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 .pager{display:flex;justify-content:space-between;gap:10px;margin-top:28px}
 .loading{color:var(--mute);padding:20px 0}
 </style>
-<section class="view" id="v-read">
+<section class="view hide" id="v-read">
   <div class="read">
     <div class="chead"><h1 id="chTitle">John 3</h1><span class="tr" id="chTr"></span>
-      <div class="acts"><a class="btnlink" id="nkjvCh" style="min-height:44px;background:transparent;color:var(--rib);border:1px solid var(--line)" target="_blank" rel="noopener" href="#">NKJV</a><button id="listenBtn" class="hide" aria-label="Read chapter aloud">▶ Listen</button></div></div>
+      <div class="acts"><button id="aboutBk" aria-label="About this book">About</button><a class="btnlink" id="nkjvCh" style="min-height:44px;background:transparent;color:var(--rib);border:1px solid var(--line)" target="_blank" rel="noopener" href="#">NKJV</a><button id="listenBtn" class="hide" aria-label="Read chapter aloud">▶ Listen</button></div></div>
     <div class="scripture" id="chText"><p class="loading">Opening the scroll…</p></div>
     <div class="pager"><button id="prevCh">← Previous</button><button id="nextCh">Next →</button></div>
     <p class="small mute" style="margin-top:24px">Tap any verse for cross references, the Hebrew or Greek words, other translations, an explanation and Tomorrow's World resources.</p>
@@ -95,6 +95,19 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 
 <style>
 .today{max-width:900px;margin:0 auto;display:grid;gap:18px}
+.hello h1{font:600 clamp(30px,6vw,42px)/1.1 Literata,serif;margin:2px 0 0}
+.tools{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.tool{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:14px;min-height:96px;border-radius:16px;background:var(--card)}
+.tool svg{width:28px;height:28px;color:var(--rib)}
+.tool b{font-size:15px}.tool span{font-size:12px;color:var(--mute);line-height:1.3}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.setrow .row b{min-width:48px;text-align:center}
+.seg button[aria-pressed=true]{background:var(--rib);color:#fff;border-color:var(--rib)}
+.intro dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:10px 0}
+.intro dt{font-weight:600;color:var(--mute);font-size:14px}.intro dd{margin:0}
+.introcard{border:1px solid var(--line);border-left:4px solid var(--gilt);border-radius:12px;padding:12px 14px;margin:0 0 18px;background:var(--soft);font-size:15px}
+.mem{border-top:1px solid var(--line);padding:12px 0}
+.mem .tx{font:17px/1.6 Literata,serif;margin:6px 0}
 .votd{background:var(--rib);color:#fff;border-radius:18px;padding:clamp(22px,4vw,40px);position:relative;overflow:hidden}
 .votd::after{content:"";position:absolute;right:28px;top:0;width:14px;height:90px;background:var(--gilt);clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%)}
 .votd .lbl{font-size:13px;opacity:.85}
@@ -111,21 +124,29 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 .ref{color:var(--rib);text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;min-height:0;font:inherit}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 </style>
-<section class="view hide" id="v-today">
+<section class="view" id="v-today">
   <div class="today">
+    <div class="hello"><div><div class="mute small" id="hDate"></div><h1 id="hHi">Good evening</h1></div></div>
+    <form class="sform" id="hGo"><input id="hQ" placeholder="Go to a passage (John 3:16) or search a word" aria-label="Go to a passage or search"><button>Go</button></form>
     <div class="votd"><div class="lbl" id="votdLbl">Verse of the day</div><blockquote id="votdText"></blockquote>
-      <div class="row"><button id="votdOpen">Read in context</button><button id="votdStudy">Study this verse</button></div></div>
+      <div class="row"><button id="votdOpen">Read in context</button><button id="votdStudy">Study this verse</button><button id="votdMem">Memorize</button></div></div>
+    <div class="tools" id="tools"></div>
     <div class="grid2">
-      <div class="card"><h3>Bible in a year</h3><div id="plan"></div></div>
+      <div class="card"><h3>Reading plan</h3><div id="plan"></div></div>
       <div class="card"><h3>Continue reading</h3><p class="mute" id="contTxt"></p><button id="contBtn">Open</button>
         <h3 style="margin-top:18px">Bookmarks</h3><div class="chips" id="bmChips"></div></div>
     </div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Recent service notes</h3><button class="chip" id="hSvcNew">+ New</button></div><div class="svclist" id="hSvc"></div></div>
     <div class="card"><h3>Ask a Bible question</h3>
       <p class="small mute">Answers come from Claude with scripture references you can tap. Weigh them against the text.</p>
       <textarea id="askQ" rows="3" placeholder="e.g. What does the Bible teach about the Sabbath?"></textarea>
       <div class="row" style="margin-top:8px"><button id="askBtn">Ask</button>
         <label class="small row"><input type="checkbox" id="askTW" style="width:auto;min-height:0"> Include the Tomorrow's World view</label></div>
       <div class="answer" id="askOut" aria-live="polite"></div></div>
+    <div class="card" id="setCard"><h3>Settings</h3>
+      <div class="setrow"><span>Text size</span><span class="row"><button id="fsDn" aria-label="Smaller text">A−</button><b id="fsVal">100%</b><button id="fsUp" aria-label="Larger text">A+</button></span></div>
+      <div class="setrow"><span>Appearance</span><span class="seg" id="thSeg"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Night</button></span></div>
+      <p class="small mute" style="margin:8px 0 0">Bible texts are public domain. Cross references: OpenBible.info. Hebrew &amp; Greek: STEPBible.org. Lexicon: Strong's via Open Scriptures.</p></div>
   </div>
 </section>
 
@@ -267,7 +288,7 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 <aside class="study" id="study" aria-label="Verse study">
   <div class="sh"><div class="row"><h3 id="stRef">John 3:16</h3><button id="stClose" aria-label="Close study panel">✕</button></div>
     <div class="vt" id="stText"></div>
-    <div class="acts2"><button class="sw" data-h="1" style="background:#f5dd5a" aria-label="Yellow highlight"></button><button class="sw" data-h="2" style="background:#8fd18a" aria-label="Green highlight"></button><button class="sw" data-h="3" style="background:#86b5f0" aria-label="Blue highlight"></button><button class="sw" data-h="4" style="background:#f09aac" aria-label="Pink highlight"></button><button data-h="0">Clear</button><button id="bmBtn">Bookmark</button><button id="copyBtn">Copy</button><button id="noteBtn">Note</button></div>
+    <div class="acts2"><button class="sw" data-h="1" style="background:#f5dd5a" aria-label="Yellow highlight"></button><button class="sw" data-h="2" style="background:#8fd18a" aria-label="Green highlight"></button><button class="sw" data-h="3" style="background:#86b5f0" aria-label="Blue highlight"></button><button class="sw" data-h="4" style="background:#f09aac" aria-label="Pink highlight"></button><button data-h="0">Clear</button><button id="bmBtn">Bookmark</button><button id="copyBtn">Copy</button><button id="noteBtn">Note</button><button id="memBtn">Memorize</button></div>
     <div id="noteBox" class="hide" style="margin-top:8px"><textarea id="noteIn" rows="3" placeholder="Your note on this verse"></textarea><div class="row" style="margin-top:6px"><button id="noteSave">Save note</button><span class="small mute" id="noteMsg"></span></div></div>
   </div>
   <div class="stabs" role="tablist" id="stTabs">
@@ -291,8 +312,8 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 <div class="dlg hide" id="dlg" role="dialog" aria-modal="true"><div class="box" id="dlgBox"></div></div>
 
 <nav class="tabs" id="tabs">
-  <button data-v="today"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M6.5 18a5.5 5.5 0 0 1 11 0"/><path d="M12 4v3M4.2 9.2l2 1.6M19.8 9.2l-2 1.6"/><path d="M8 21h8"/></svg></span>Today</button>
-  <button data-v="read" aria-current="page"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/><path d="M15.5 4.6V9l1.2-.9 1.2.9V4.4"/></svg></span>Bible</button>
+  <button data-v="today" aria-current="page"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M12 11v6M9.5 13.5h5"/></svg></span>Home</button>
+  <button data-v="read"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/><path d="M15.5 4.6V9l1.2-.9 1.2.9V4.4"/></svg></span>Bible</button>
   <button data-v="svc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="13" height="18" rx="2"/><path d="M8 8h6M8 12h6M8 16h3"/><path d="M20.5 9.5 15 15l-2 .5.5-2L19 8a1.06 1.06 0 0 1 1.5 1.5z"/></svg></span>Service</button>
   <button data-v="search"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5-5"/><path d="M10.5 7.5v6M8 9.6h5"/></svg></span>Search</button>
   <button data-v="journal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.4-7.5-10A4.5 4.5 0 0 1 12 8a4.5 4.5 0 0 1 7.5 3c0 5.6-7.5 10-7.5 10z"/></svg></span>Prayer</button>
@@ -309,7 +330,7 @@ const TRN={KJV:'King James Version',BSB:'Berean Standard Bible',ASV:'American St
 const gw=(r,v="NKJV")=>`https://www.biblegateway.com/passage/?search=${encodeURIComponent(r.replace(/[–—]/g,"-"))}&version=${v}`;
 const EXT=['NKJV','NIV','ESV','NASB','NLT','AMP','CSB','NRSVUE','MSG','CEB','HCSB','LSB'];
 const VOTD=[[42,3,16],[19,3,5],[44,8,28],[22,40,31],[48,2,8],[23,29,11],[18,23,1],[39,6,33],[47,6,9],[57,11,1],[44,12,2],[5,1,9],[48,3,20],[49,4,13],[18,46,1],[39,11,28],[42,14,6],[61,1,9],[57,4,16],[44,5,8],[22,26,3],[58,1,5],[49,4,6],[24,3,23],[18,119,105],[44,8,1],[41,1,37],[42,15,5],[54,3,16],[59,5,7],[18,37,4],[44,15,13],[22,41,10],[39,5,9],[45,13,4],[64,1,24],[32,6,8],[1,20,8],[42,8,32],[46,5,17],[37,4,6],[57,13,8],[60,3,9],[45,15,58],[39,22,37],[42,11,25],[18,139,14],[65,21,4],[26,2,44],[42,1,1],[48,4,32],[51,5,16],[18,91,1],[28,2,28],[19,16,9],[44,10,9],[58,4,8],[22,53,5],[59,2,9],[65,3,20]];
-let META=null,S={tr:'KJV',b:42,c:3,sel:null,view:'read',stab:'xref'};
+let META=null,S={tr:'KJV',b:42,c:3,sel:null,view:'today',stab:'xref'};
 const cache={},pending={};
 const use=n=>{try{return typeof claude!=='undefined'?Promise.resolve(claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
 const OFF=location.protocol==='file:';const waiters={};window.SELAH_LOAD=(p,d)=>{const w=waiters[p];if(w){delete waiters[p];w(d)}};
@@ -321,7 +342,7 @@ const vid=(b,c,v)=>((b+1)<<16)|(c<<8)|v;
 const unv=id=>[(id>>16)-1,(id>>8)&255,id&255];
 const refStr=(b,c,v,v2)=>`${NAMES[b]} ${c}${v?':'+v:''}${v2?'–'+v2:''}`;
 const ls={get(k,d){try{const s=localStorage.getItem('selah.'+k);return s?JSON.parse(s):d}catch(e){return d}},set(k,v){try{localStorage.setItem('selah.'+k,JSON.stringify(v))}catch(e){}}};
-let U=Object.assign({hl:{},notes:{},bm:[],pr:[],svc:[],plan:null,last:null,tr:'KJV'},ls.get('user',{}));
+let U=Object.assign({hl:{},notes:{},bm:[],pr:[],svc:[],mem:[],fs:1,theme:'auto',plan:null,last:null,tr:'KJV'},ls.get('user',{}));
 
 /* ---------- persistence: per-person db doc, localStorage fallback ---------- */
 let dbRef=null,saveT=null,saving=false,dirty=false;
@@ -351,7 +372,8 @@ async function go(b,c,v=null,study=false){S.b=b;S.c=c;U.last=[b,c];save();show('
 async function renderChapter(){const {b,c,tr}=S;$('nkjvCh').href=gw(`${NAMES[b]} ${c}`);$('refBtn').textContent=`${NAMES[b]} ${c}`;$('chTitle').textContent=`${NAMES[b]} ${c}`;$('chTr').textContent=TRN[tr];
   $('chText').innerHTML='<p class="loading">Opening the scroll…</p>';
   try{const bk=await book(tr,b);const vs=bk[c-1]||[];
-    $('chText').innerHTML='<p>'+vs.map((t,i)=>{const id=vid(b,c,i+1),h=U.hl[id];return t?`<span class="v${h?' h'+h:''}${S.sel===i+1?' sel':''}" data-v="${i+1}"><sup>${i+1}</sup>${esc(t)}${U.notes[id]?'<i class="nt" title="Has a note"></i>':''}</span> `:''}).join('')+'</p>'}
+    const ic=c===1&&STUDY?`<div class="introcard"><b>${esc(NAMES[b])}</b> · ${esc(STUDY.intro[b][2])}<br>${esc(STUDY.intro[b][4])} <button class="ref" data-intro="${b}">More about this book</button></div>`:'';
+    $('chText').innerHTML=ic+'<p>'+vs.map((t,i)=>{const id=vid(b,c,i+1),h=U.hl[id];return t?`<span class="v${h?' h'+h:''}${S.sel===i+1?' sel':''}" data-v="${i+1}"><sup>${i+1}</sup>${esc(t)}${U.notes[id]?'<i class="nt" title="Has a note"></i>':''}</span> `:''}).join('')+'</p>'}
   catch(e){$('chText').innerHTML='<p class="loading">This chapter could not be loaded. Check your connection and try again.</p>'}}
 $('chText').addEventListener('click',e=>{const s=e.target.closest('.v');if(s)selectVerse(+s.dataset.v,true)});
 function step(d){let {b,c}=S;c+=d;if(c<1){b=(b+65)%66;c=META.books[b][1].length}else if(c>META.books[b][1].length){b=(b+1)%66;c=1}go(b,c)}
@@ -373,7 +395,7 @@ async function selectVerse(v,open){S.sel=v;document.querySelectorAll('.v.sel').f
   if(!open)return;$('app').classList.add('study-open');$('stRef').textContent=refStr(S.b,S.c,v);
   const bk=await book(S.tr,S.b);$('stText').textContent=bk[S.c-1][v-1]||'';
   const id=vid(S.b,S.c,v);$('bmBtn').textContent=U.bm.includes(id)?'Bookmarked ✓':'Bookmark';
-  $('noteIn').value=U.notes[id]?.t||'';$('noteBox').classList.toggle('hide',!U.notes[id]);$('noteMsg').textContent='';renderStab()}
+  $('memBtn').textContent=U.mem.includes(id)?'Memorizing ✓':'Memorize';$('noteIn').value=U.notes[id]?.t||'';$('noteBox').classList.toggle('hide',!U.notes[id]);$('noteMsg').textContent='';renderStab()}
 function closeStudy(){$('app').classList.remove('study-open');S.sel=null;document.querySelectorAll('.v.sel').forEach(x=>x.classList.remove('sel'))}
 $('stClose').onclick=closeStudy;
 document.querySelector('.acts2').addEventListener('click',async e=>{const h=e.target.closest('[data-h]');if(!h||!S.sel)return;const id=vid(S.b,S.c,S.sel);const n=+h.dataset.h;if(n)U.hl[id]=n;else delete U.hl[id];save();const el=document.querySelector(`.v[data-v="${S.sel}"]`);if(el){el.classList.remove('h1','h2','h3','h4');if(n)el.classList.add('h'+n)}});
@@ -466,20 +488,84 @@ $('sLex').addEventListener('click',e=>{const w=e.target.closest('[data-lex]');if
 const doy=d=>Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 let CH=[];
-async function renderToday(){if(!META)return;const now=new Date();const [b,c,v]=VOTD[doy(now)%VOTD.length];
+const PLANS={year:['Whole Bible in a year',365,()=>CH],nt90:['New Testament in 90 days',90,()=>CH.filter(([b])=>b>=39)],gos30:['The Gospels in 30 days',30,()=>CH.filter(([b])=>b>=39&&b<=42)],pp31:['Psalms & Proverbs in a month',31,()=>CH.filter(([b])=>b===18||b===19)],ot:['Old Testament in a year',365,()=>CH.filter(([b])=>b<39)]};
+async function renderToday(){if(!META)return;const now=new Date();const hr=now.getHours();
+  $('hHi').textContent=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';$('hDate').textContent=now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  const [b,c,v]=VOTD[doy(now)%VOTD.length];
   $('votdLbl').textContent=`Verse of the day · ${refStr(b,c,v)}`;try{const bk=await book(S.tr,b);$('votdText').textContent=bk[c-1][v-1]}catch(e){}
   $('votdOpen').onclick=()=>go(b,c,v,false);$('votdStudy').onclick=()=>go(b,c,v,true);
+  const vid0=vid(b,c,v);$('votdMem').textContent=U.mem.includes(vid0)?'Memorizing ✓':'Memorize';$('votdMem').onclick=()=>{toggleMem(vid0);renderToday()};
   const L=U.last||[42,3];$('contTxt').textContent=`${NAMES[L[0]]} ${L[1]}`;$('contBtn').onclick=()=>go(L[0],L[1]);
   $('bmChips').innerHTML=U.bm.length?U.bm.slice(0,20).map(id=>{const [b,c,v]=unv(id);return`<button class="chip" data-ref="${b}.${c}.${v}">${refStr(b,c,v)}</button>`}).join(''):'<span class="small mute">Bookmark verses from the study panel.</span>';
-  const P=$('plan');if(!U.plan){P.innerHTML='<p class="mute">Read the whole Bible in 365 days, three or four chapters a day.</p><button id="planStart">Start today</button>';$('planStart').onclick=()=>{U.plan={start:ymd(now),done:{}};save();renderToday()};return}
-  const st=new Date(U.plan.start+'T00:00:00');let day=Math.floor((new Date(ymd(now)+'T00:00:00')-st)/864e5)+1;day=Math.max(1,Math.min(365,day));S.pday=S.pday||day;const d=S.pday;
-  const a=Math.floor((d-1)*CH.length/365),z=Math.floor(d*CH.length/365);const chs=CH.slice(a,z);const doneN=Object.keys(U.plan.done).length;
-  P.innerHTML=`<div class="row" style="justify-content:space-between"><b>Day ${d}${d===day?' · today':''}</b><span class="small mute">${doneN} of 365 days done</span></div><div class="bar" style="margin:8px 0 12px"><i style="width:${doneN/365*100}%"></i></div>
+  const P=$('plan');
+  if(!U.plan){P.innerHTML='<p class="mute small">Choose a plan to start today.</p><div class="tools" style="grid-template-columns:1fr">'+Object.entries(PLANS).map(([k,p])=>`<button class="chip" data-plan="${k}" style="justify-content:flex-start;text-align:left">${esc(p[0])}</button>`).join('')+'</div>';
+    P.querySelectorAll('[data-plan]').forEach(x=>x.onclick=()=>{U.plan={id:x.dataset.plan,start:ymd(now),done:{}};S.pday=null;save();renderToday()});return}
+  const pl=PLANS[U.plan.id||'year']||PLANS.year,N=pl[1],list=pl[2]();
+  const st=new Date(U.plan.start+'T00:00:00');let day=Math.floor((new Date(ymd(now)+'T00:00:00')-st)/864e5)+1;day=Math.max(1,Math.min(N,day));S.pday=S.pday||day;const d=Math.min(S.pday,N);
+  const a=Math.floor((d-1)*list.length/N),z=Math.floor(d*list.length/N);const chs=list.slice(a,z);const doneN=Object.keys(U.plan.done).length;
+  P.innerHTML=`<div class="small mute">${esc(pl[0])}</div><div class="row" style="justify-content:space-between"><b>Day ${d}${d===day?' · today':''}</b><span class="small mute">${doneN} of ${N} days done</span></div><div class="bar" style="margin:8px 0 12px"><i style="width:${doneN/N*100}%"></i></div>
   <div class="chips">${chs.map(([b,c])=>`<button class="chip" data-ref="${b}.${c}.0">${NAMES[b]} ${c}</button>`).join('')}</div>
-  <div class="row" style="margin-top:12px"><button id="pPrev" aria-label="Previous day">←</button><button id="pDone">${U.plan.done[d]?'Done ✓':'Mark day read'}</button><button id="pNext" aria-label="Next day">→</button><button id="pReset" class="small">Restart</button></div>`;
-  $('pPrev').onclick=()=>{S.pday=Math.max(1,d-1);renderToday()};$('pNext').onclick=()=>{S.pday=Math.min(365,d+1);renderToday()};
+  <div class="row" style="margin-top:12px"><button id="pPrev" aria-label="Previous day">←</button><button id="pDone">${U.plan.done[d]?'Done ✓':'Mark day read'}</button><button id="pNext" aria-label="Next day">→</button><button id="pReset" class="small">Change plan</button></div>`;
+  $('pPrev').onclick=()=>{S.pday=Math.max(1,d-1);renderToday()};$('pNext').onclick=()=>{S.pday=Math.min(N,d+1);renderToday()};
   $('pDone').onclick=()=>{if(U.plan.done[d])delete U.plan.done[d];else U.plan.done[d]=1;save();renderToday()};
-  $('pReset').onclick=()=>{$('pReset').textContent='Tap again to restart';$('pReset').onclick=()=>{U.plan=null;S.pday=null;save();renderToday()}}}
+  $('pReset').onclick=()=>{$('pReset').textContent='Tap again: progress resets';$('pReset').onclick=()=>{U.plan=null;S.pday=null;save();renderToday()}}}
+
+/* ---------- home tools ---------- */
+const SV_ICON=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const TOOLS=[['books','Books of the Bible','Introductions to all 66 books','<path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="m16 5 3.8-1 2.2 15.5-3.8 1z"/>'],
+['topics','Topical index','Key verses on 26 subjects','<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="m20.5 18.5 1.5 1.5"/>'],
+['search','Concordance','Words and Strong\'s numbers','<circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5-5"/>'],
+['svc','Service notes','Date, topic, scriptures, notes','<rect x="4.5" y="3" width="13" height="18" rx="2"/><path d="M8 8h6M8 12h6M8 16h3"/>'],
+['mem','Memory verses','Learn scripture by heart','<path d="M9.5 3.5a3.5 3.5 0 0 0-3.4 4.3A3.5 3.5 0 0 0 5 14.5a3.5 3.5 0 0 0 4.5 5.5V3.5z"/><path d="M14.5 3.5a3.5 3.5 0 0 1 3.4 4.3 3.5 3.5 0 0 1 1.1 6.7 3.5 3.5 0 0 1-4.5 5.5V3.5z"/>'],
+['journal','Prayer list','Requests and answers','<path d="M12 21s-7.5-4.4-7.5-10A4.5 4.5 0 0 1 12 8a4.5 4.5 0 0 1 7.5 3c0 5.6-7.5 10-7.5 10z"/>'],
+['ask','Ask a question','Answers with scriptures','<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.2M12 14.5v.1"/>'],
+['tw','Tomorrow\'s World & LCG','Videos, booklets, sermons','<rect x="3" y="5" width="18" height="13" rx="3"/><path d="m10.5 9 4 2.5-4 2.5z"/>']];
+$('tools').innerHTML=TOOLS.map(([k,t,d,ic])=>`<button class="tool" data-tool="${k}">${SV_ICON(ic)}<b>${t}</b><span>${d}</span></button>`).join('');
+$('tools').addEventListener('click',e=>{const t=e.target.closest('[data-tool]');if(!t)return;const k=t.dataset.tool;
+  if(k==='books')openBooks();else if(k==='topics')openTopics();else if(k==='mem')openMem();else if(k==='ask'){$('askQ').scrollIntoView({block:'center'});$('askQ').focus()}else show(k)});
+$('hGo').onsubmit=e=>{e.preventDefault();const q=$('hQ').value.trim();if(!q)return;const r=parseRef(q);if(r){go(r.b,r.c,r.v,!!r.v);return}show('search');$('sQ').value=q;$('sForm').requestSubmit()};
+function renderHomeSvc(){const L=(U.svc||[]).slice(0,3);$('hSvc').innerHTML=L.length?L.map(n=>`<div class="it"><div><b>${esc(n.topic||'Untitled')}</b><span class="small mute">${esc(new Date(n.date+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))}</span></div><button class="chip" data-hsvc="${esc(n.id)}">Open</button></div>`).join(''):'<p class="small mute">Notes you take in service appear here.</p>'}
+$('hSvc').addEventListener('click',e=>{const o=e.target.closest('[data-hsvc]');if(!o)return;const n=U.svc.find(x=>x.id===o.dataset.hsvc);if(n){show('svc');svcOpen(n);renderSvcList()}});
+$('hSvcNew').onclick=()=>{show('svc');svcNewNote();renderSvcList();$('svcTopic').focus()};
+
+/* ---------- study data: books & topics ---------- */
+let STUDY=null;getJSON('study.json').then(d=>{STUDY=d;if(S.view==='read'&&S.c===1)renderChapter()}).catch(()=>{});
+async function openBooks(){if(!STUDY)STUDY=await getJSON('study.json');const sec=(a,z,t)=>`<h3 style="margin-top:14px">${t}</h3><div class="bk">${NAMES.slice(a,z).map((n,i)=>`<button data-intro="${a+i}">${n}</button>`).join('')}</div>`;
+  openDlg(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Books of the Bible</h2><button data-close>Close</button></div><p class="small mute">Tap a book for its introduction.</p>${sec(0,39,'Old Testament')}${sec(39,66,'New Testament')}`)}
+async function openIntro(b){if(!STUDY)STUDY=await getJSON('study.json');const [a,d,t,k,sm]=STUDY.intro[b];const kr=parseRange(k);let kt='';if(kr){try{kt=(await rngText(kr)).map(x=>x[2]).join(' ')}catch(e){}}
+  openDlg(`<div class="intro"><div class="row" style="justify-content:space-between"><h2 style="margin:0;font-family:Literata,serif">${esc(NAMES[b])}</h2><button data-close>Close</button></div>
+  <p style="font-size:17px">${esc(sm)}</p><dl><dt>Theme</dt><dd>${esc(t)}</dd><dt>Written by</dt><dd>${esc(a)}</dd><dt>Date</dt><dd>${esc(d)}</dd><dt>Chapters</dt><dd>${META.books[b][1].length}</dd><dt>Testament</dt><dd>${b<39?'Old':'New'}</dd></dl>
+  <div class="scr"><b>Key verse · ${kr?`<button class="ref" data-ref="${kr.b}.${kr.c}.${kr.v}">${esc(rngStr(kr))}</button>`:esc(k)}</b><div class="tx">${esc(kt)}</div></div>
+  <p class="small mute">Authors and dates follow traditional views; scholars differ on some.</p>
+  <div class="row"><button data-ref="${b}.1.0">Start reading ${esc(NAMES[b])}</button><button class="chip" data-askbook="${b}">Ask Claude for an outline</button></div></div>`)}
+async function openTopics(){if(!STUDY)STUDY=await getJSON('study.json');openDlg(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Topical index</h2><button data-close>Close</button></div><p class="small mute">Key verses on each subject.</p><div class="chips">${Object.keys(STUDY.topics).map(t=>`<button class="chip" data-topic="${esc(t)}">${esc(t)}</button>`).join('')}</div>`)}
+async function openTopic(t){const refs=(STUDY.topics[t]||[]).map(parseRange).filter(Boolean);openDlg('<p class="loading">Gathering verses…</p>');
+  const rows=await Promise.all(refs.map(async r=>{let x=[];try{x=await rngText(r)}catch(e){}return`<div class="xr"><button class="ref" data-ref="${r.b}.${r.c}.${r.v}">${esc(rngStr(r))}</button><div>${esc(x.map(y=>y[2]).join(' '))}</div></div>`}));
+  openDlg(`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-family:Literata,serif">${esc(t)}</h2><button data-close>Close</button></div><p class="small mute">${esc(TRN[S.tr])}</p>${rows.join('')}<div class="row" style="margin-top:12px"><button class="chip" data-backtopics="1">← All topics</button><button class="chip" data-svctopic="${esc(t)}">Add to service notes</button></div>`)}
+$('dlgBox').addEventListener('click',e=>{const x=e.target.closest('[data-intro],[data-topic],[data-backtopics],[data-svctopic],[data-askbook],[data-memrm],[data-memstep]');if(!x)return;
+  if(x.dataset.intro!=null)openIntro(+x.dataset.intro);else if(x.dataset.topic)openTopic(x.dataset.topic);else if(x.dataset.backtopics)openTopics();
+  else if(x.dataset.svctopic){const t=x.dataset.svctopic;closeDlg();show('svc');if(!SV)svcNewNote();(STUDY.topics[t]||[]).map(parseRange).filter(Boolean).forEach(r=>SV.refs.push(r));if(!SV.topic){SV.topic=t;$('svcTopic').value=t}svcSave();renderSvcScr()}
+  else if(x.dataset.askbook!=null){const b=+x.dataset.askbook;closeDlg();show('today');$('askQ').value=`Give me a chapter-by-chapter outline of the book of ${NAMES[b]}, its background, and its main lessons.`;$('askBtn').click();$('askQ').scrollIntoView({block:'center'})}
+  else if(x.dataset.memrm){toggleMem(+x.dataset.memrm);openMem()}else if(x.dataset.memstep){const el=x.closest('.mem');const st=((+el.dataset.st||0)+1)%3;el.dataset.st=st;memRender(el)}});
+document.addEventListener('click',e=>{const i=e.target.closest('#chText [data-intro]');if(i)openIntro(+i.dataset.intro)});
+$('aboutBk').onclick=()=>openIntro(S.b);
+
+/* ---------- memory verses ---------- */
+function toggleMem(id){const i=U.mem.indexOf(id);if(i>=0)U.mem.splice(i,1);else U.mem.unshift(id);save()}
+function memRender(el){const t=el.dataset.t,st=+el.dataset.st||0;const words=t.split(' ');
+  el.querySelector('.tx').textContent=st===0?t:st===1?words.map((w,i)=>i%2?w.replace(/[A-Za-z’']/g,'_'):w).join(' '):words.map(w=>w.replace(/^([^A-Za-z]*[A-Za-z])[A-Za-z’']*/,'$1…')).join(' ');
+  el.querySelector('[data-memstep]').textContent=['Practise: hide words','Practise: first letters only','Show full verse'][st]}
+async function openMem(){const L=U.mem;if(!L.length){openDlg(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Memory verses</h2><button data-close>Close</button></div><p class="mute">Tap <b>Memorize</b> on any verse (in the study panel or the verse of the day) to add it here, then practise by hiding words until you know it by heart.</p>`);return}
+  const rows=await Promise.all(L.map(async id=>{const [b,c,v]=unv(id);let t='';try{t=(await book(S.tr,b))[c-1][v-1]}catch(e){}return`<div class="mem" data-t="${esc(t)}" data-st="0"><button class="ref" data-ref="${b}.${c}.${v}">${refStr(b,c,v)}</button><div class="tx">${esc(t)}</div><div class="row"><button class="chip" data-memstep="1">Practise: hide words</button><button class="chip" data-memrm="${id}">Remove</button></div></div>`}));
+  openDlg(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Memory verses</h2><button data-close>Close</button></div><p class="small mute">Say the verse aloud, then tap Practise to hide more of it.</p>${rows.join('')}`)}
+$('memBtn').onclick=()=>{const id=vid(S.b,S.c,S.sel);toggleMem(id);$('memBtn').textContent=U.mem.includes(id)?'Memorizing ✓':'Memorize'};
+
+/* ---------- settings ---------- */
+function applySettings(){document.documentElement.style.setProperty('--fs',U.fs||1);$('fsVal').textContent=Math.round((U.fs||1)*100)+'%';
+  const th=U.theme||'auto';if(th==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=th;
+  document.querySelectorAll('#thSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===th))}
+$('fsDn').onclick=()=>{U.fs=Math.max(.8,Math.round(((U.fs||1)-.1)*10)/10);save();applySettings()};$('fsUp').onclick=()=>{U.fs=Math.min(1.6,Math.round(((U.fs||1)+.1)*10)/10);save();applySettings()};
+$('thSeg').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(b){U.theme=b.dataset.th;save();applySettings()}});
 
 /* ---------- journal ---------- */
 $('jSeg').addEventListener('click',e=>{const t=e.target.closest('[data-j]');if(!t)return;document.querySelectorAll('#jSeg button').forEach(x=>x.setAttribute('aria-pressed',x===t));$('jPrayer').classList.toggle('hide',t.dataset.j!=='prayer');$('jNotes').classList.toggle('hide',t.dataset.j!=='notes');$('jHl').classList.toggle('hide',t.dataset.j!=='hl')});
@@ -536,17 +622,17 @@ $('twQ').addEventListener('input',()=>{const q=$('twQ').value.trim();$('twGo').h
 
 /* ---------- views & listen ---------- */
 function show(v){S.view=v;['read','today','svc','search','journal','tw'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
-  if(v!=='read')closeStudy();if(v==='today')renderToday();if(v==='journal')renderJournal();if(v==='svc')renderSvc();window.scrollTo(0,0)}
+  if(v!=='read')closeStudy();if(v==='today'){renderToday();renderHomeSvc()}if(v==='journal')renderJournal();if(v==='svc')renderSvc();window.scrollTo(0,0)}
 $('tabs').addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(t)show(t.dataset.v)});
 $('trSel').onchange=()=>{S.tr=U.tr=$('trSel').value;save();renderChapter();if(S.sel)selectVerse(S.sel,true)};
 (async()=>{const t=await use('tts');if(!t){const SS=window.speechSynthesis;if(!SS)return;const B=$('listenBtn');B.classList.remove('hide');B.onclick=async()=>{if(SS.speaking){SS.cancel();B.textContent='▶ Listen';return}const bk=await book(S.tr,S.b);const parts=[`${NAMES[S.b]} chapter ${S.c}.`].concat(bk[S.c-1].filter(Boolean));B.textContent='■ Stop';parts.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang='en';if(i===parts.length-1)u.onend=()=>B.textContent='▶ Listen';SS.speak(u)})};return}const B=$('listenBtn');B.classList.remove('hide');let on=false;
   t.onState(({state})=>{on=state==='speaking'||state==='paused';B.textContent=on?'■ Stop':'▶ Listen'});
   B.onclick=async()=>{if(on){t.stop();return}try{const bk=await book(S.tr,S.b);const lines=[{text:`${NAMES[S.b]} chapter ${S.c}.`,language:'en'}].concat(bk[S.c-1].filter(Boolean).map(x=>({text:x.slice(0,1900)})));B.textContent='■ Stop';await t.speak(lines)}catch(e){B.textContent=e?.code==='not_granted'?'Audio off':'▶ Listen';if(e?.code==='not_granted')B.classList.add('hide')}}})();
 
-function renderAll(){S.tr=U.tr&&TRN[U.tr]?U.tr:'KJV';$('trSel').value=S.tr;if(S.view==='read')renderChapter();else if(S.view==='today')renderToday();else if(S.view==='journal')renderJournal()}
+function renderAll(){applySettings();S.tr=U.tr&&TRN[U.tr]?U.tr:'KJV';$('trSel').value=S.tr;if(S.view==='read')renderChapter();else if(S.view==='today')renderToday();else if(S.view==='journal')renderJournal()}
 (async()=>{$('trSel').innerHTML=Object.entries(TRN).map(([k,n])=>`<option value="${k}">${k}</option>`).join('');
   S.tr=TRN[U.tr]?U.tr:'KJV';$('trSel').value=S.tr;if(U.last){S.b=U.last[0];S.c=U.last[1]}
-  renderChapter();try{META=await getJSON('meta.json');META.books.forEach((bk,b)=>bk[1].forEach((_,c)=>CH.push([b,c+1])))}catch(e){}})();
+  renderChapter();applySettings();try{META=await getJSON('meta.json');META.books.forEach((bk,b)=>bk[1].forEach((_,c)=>CH.push([b,c+1])))}catch(e){}renderToday();renderHomeSvc()})();
 }
 </script>
 </body>
