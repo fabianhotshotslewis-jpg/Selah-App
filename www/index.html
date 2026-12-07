@@ -146,6 +146,9 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
     <div class="card" id="setCard"><h3>Settings</h3>
       <div class="setrow"><span>Text size</span><span class="row"><button id="fsDn" aria-label="Smaller text">A−</button><b id="fsVal">100%</b><button id="fsUp" aria-label="Larger text">A+</button></span></div>
       <div class="setrow"><span>Appearance</span><span class="seg" id="thSeg"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Night</button></span></div>
+      <div class="setrow" style="display:block"><b>NKJV</b> <span class="small mute">· read online through your free API.Bible key</span>
+        <div class="sform" style="margin-top:8px"><input id="nkKey" type="password" autocomplete="off" placeholder="Paste your API.Bible key"><button id="nkSave">Save</button></div>
+        <p class="small" id="nkMsg" style="margin:6px 0 0"></p></div>
       <p class="small mute" style="margin:8px 0 0">Bible texts are public domain. Cross references: OpenBible.info. Hebrew &amp; Greek: STEPBible.org. Lexicon: Strong's via Open Scriptures.</p></div>
   </div>
 </section>
@@ -337,7 +340,20 @@ const OFF=location.protocol==='file:';const waiters={};window.SELAH_LOAD=(p,d)=>
 function loadScript(p){return new Promise((res,rej)=>{waiters[p]=res;const el=document.createElement('script');el.src=p.replace(/\.json$/,'.js');el.onerror=()=>{delete waiters[p];rej(new Error(p))};el.onload=()=>el.remove();document.head.appendChild(el)})}
 async function getJSON(p){if(cache[p])return cache[p];if(pending[p])return pending[p];pending[p]=(OFF?loadScript(p):fetch(p).then(r=>{if(!r.ok)throw new Error(p);return r.json()})).then(j=>(cache[p]=j)).catch(e=>{delete pending[p];throw e});return pending[p]}
 const CK=[0,5,17,22,39,44,66];const ck=b=>CK.findIndex((x,i)=>b>=x&&b<CK[i+1]);
-const book=(t,b)=>{const k=ck(b);return getJSON(`b/${t}/c${k}.json`).then(a=>a[b-CK[k]])};
+const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(' ');
+const ABASE='https://rest.api.bible/v1';const NKB={},NKC={},NKP={};let NKCOPY='';
+const nkCfg=()=>ls.get('nkjv',null);
+async function nkChap(b,c){const k=b+'.'+c;if(NKC[k])return NKC[k];const cached=ls.get('nkc.'+k,null);if(cached){NKC[k]=cached.v;if(cached.cp)NKCOPY=cached.cp;return cached.v}
+  if(NKP[k])return NKP[k];const cfg=nkCfg();if(!cfg)throw new Error('no key');
+  NKP[k]=fetch(`${ABASE}/bibles/${cfg.id}/chapters/${USFM[b]}.${c}?content-type=text&include-notes=false&include-titles=false&include-chapter-numbers=false&include-verse-numbers=true`,{headers:{'api-key':cfg.key}})
+   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{const txt=String(j.data?.content||'');const vs=[];const parts=txt.split(/\[(\d+)\]/);
+     for(let i=1;i<parts.length;i+=2){const n=+parts[i];vs[n-1]=((vs[n-1]?vs[n-1]+' ':'')+parts[i+1]).replace(/\s+/g,' ').trim()}
+     for(let i=0;i<vs.length;i++)if(vs[i]==null)vs[i]='';NKC[k]=vs;NKCOPY=String(j.data?.copyright||NKCOPY);ls.set('nkc.'+k,{v:vs,cp:NKCOPY});
+     const ft=j.meta?.fumsToken;if(ft){try{new Image().src='https://fums.api.bible/f3?t='+encodeURIComponent(ft)}catch(e){}}delete NKP[k];return vs})
+   .catch(e=>{delete NKP[k];throw e});return NKP[k]}
+const book=(t,b,need)=>{if(t==='NKJV'){const cs=need==null?[]:[].concat(need);const arr=NKB[b]||(NKB[b]=Array.from({length:META?META.books[b][1].length:150},()=>[]));
+    return Promise.allSettled(cs.map(c=>nkChap(b,c).then(v=>{arr[c-1]=v}))).then(rs=>{if(cs.length===1&&rs[0].status==='rejected')throw rs[0].reason;return arr})}
+  const k=ck(b);return getJSON(`b/${t}/c${k}.json`).then(a=>a[b-CK[k]])};
 const vid=(b,c,v)=>((b+1)<<16)|(c<<8)|v;
 const unv=id=>[(id>>16)-1,(id>>8)&255,id&255];
 const refStr=(b,c,v,v2)=>`${NAMES[b]} ${c}${v?':'+v:''}${v2?'–'+v2:''}`;
@@ -371,10 +387,10 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-ref]');if(
 async function go(b,c,v=null,study=false){S.b=b;S.c=c;U.last=[b,c];save();show('read');await renderChapter();if(v){selectVerse(v,study);document.querySelector(`.v[data-v="${v}"]`)?.scrollIntoView({block:'start'})}else window.scrollTo(0,0)}
 async function renderChapter(){const {b,c,tr}=S;$('nkjvCh').href=gw(`${NAMES[b]} ${c}`);$('refBtn').textContent=`${NAMES[b]} ${c}`;$('chTitle').textContent=`${NAMES[b]} ${c}`;$('chTr').textContent=TRN[tr];
   $('chText').innerHTML='<p class="loading">Opening the scroll…</p>';
-  try{const bk=await book(tr,b);const vs=bk[c-1]||[];
+  try{const bk=await book(tr,b,c);const vs=bk[c-1]||[];const cpy=tr==='NKJV'&&NKCOPY?`<p class="small mute" style="margin-top:16px">${esc(NKCOPY)}</p>`:'';
     const ic=c===1&&STUDY?`<div class="introcard"><b>${esc(NAMES[b])}</b> · ${esc(STUDY.intro[b][2])}<br>${esc(STUDY.intro[b][4])} <button class="ref" data-intro="${b}">More about this book</button></div>`:'';
-    $('chText').innerHTML=ic+'<p>'+vs.map((t,i)=>{const id=vid(b,c,i+1),h=U.hl[id];return t?`<span class="v${h?' h'+h:''}${S.sel===i+1?' sel':''}" data-v="${i+1}"><sup>${i+1}</sup>${esc(t)}${U.notes[id]?'<i class="nt" title="Has a note"></i>':''}</span> `:''}).join('')+'</p>'}
-  catch(e){$('chText').innerHTML='<p class="loading">This chapter could not be loaded. Check your connection and try again.</p>'}}
+    $('chText').innerHTML=ic+'<p>'+(tr==='NKJV'&&!vs.length?'This chapter could not be loaded from API.Bible.':'')+vs.map((t,i)=>{const id=vid(b,c,i+1),h=U.hl[id];return t?`<span class="v${h?' h'+h:''}${S.sel===i+1?' sel':''}" data-v="${i+1}"><sup>${i+1}</sup>${esc(t)}${U.notes[id]?'<i class="nt" title="Has a note"></i>':''}</span> `:''}).join('')+'</p>'+cpy}
+  catch(e){$('chText').innerHTML=tr==='NKJV'?`<p class="loading">NKJV couldn't be loaded (${esc(e.message)}). It needs internet and a working API.Bible key in Settings on the Home screen.</p>`:'<p class="loading">This chapter could not be loaded. Check your connection and try again.</p>'}}
 $('chText').addEventListener('click',e=>{const s=e.target.closest('.v');if(s)selectVerse(+s.dataset.v,true)});
 function step(d){let {b,c}=S;c+=d;if(c<1){b=(b+65)%66;c=META.books[b][1].length}else if(c>META.books[b][1].length){b=(b+1)%66;c=1}go(b,c)}
 $('prevCh').onclick=()=>step(-1);$('nextCh').onclick=()=>step(1);
@@ -393,7 +409,7 @@ $('dlgBox').addEventListener('click',e=>{const k=e.target.closest('[data-bk]');i
 /* ---------- study panel ---------- */
 async function selectVerse(v,open){S.sel=v;document.querySelectorAll('.v.sel').forEach(x=>x.classList.remove('sel'));document.querySelector(`.v[data-v="${v}"]`)?.classList.add('sel');
   if(!open)return;$('app').classList.add('study-open');$('stRef').textContent=refStr(S.b,S.c,v);
-  const bk=await book(S.tr,S.b);$('stText').textContent=bk[S.c-1][v-1]||'';
+  const bk=await book(S.tr,S.b,S.c);$('stText').textContent=bk[S.c-1][v-1]||'';
   const id=vid(S.b,S.c,v);$('bmBtn').textContent=U.bm.includes(id)?'Bookmarked ✓':'Bookmark';
   $('memBtn').textContent=U.mem.includes(id)?'Memorizing ✓':'Memorize';$('noteIn').value=U.notes[id]?.t||'';$('noteBox').classList.toggle('hide',!U.notes[id]);$('noteMsg').textContent='';renderStab()}
 function closeStudy(){$('app').classList.remove('study-open');S.sel=null;document.querySelectorAll('.v.sel').forEach(x=>x.classList.remove('sel'))}
@@ -410,12 +426,12 @@ async function renderStab(){document.querySelectorAll('#stTabs [data-t]').forEac
   try{
   if(S.stab==='xref'){const x=await getJSON(`x/${b}.json`);const list=x[(c<<8)|v]||[];if(!live())return;
     if(!list.length){B.innerHTML='<p class="mute">No cross references listed for this verse.</p>';return}
-    const items=await Promise.all(list.map(async r=>{const [a,z]=Array.isArray(r)?r:[r,0];const [b1,c1,v1]=unv(a);const bk=await book(S.tr,b1);let t=bk[c1-1]?.[v1-1]||'',v2=0;
+    const items=await Promise.all(list.map(async r=>{const [a,z]=Array.isArray(r)?r:[r,0];const [b1,c1,v1]=unv(a);const bk=await book(S.tr,b1,c1);let t=bk[c1-1]?.[v1-1]||'',v2=0;
       if(z){const [,c2,vz]=unv(z);if(c2===c1){v2=vz;t=bk[c1-1].slice(v1-1,vz).join(' ')}}return`<div class="xr"><button class="ref" data-ref="${b1}.${c1}.${v1}">${refStr(b1,c1,v1,v2)}</button><div>${esc(t.length>420?t.slice(0,420)+'…':t)}</div></div>`}));
     if(live())B.innerHTML=`<p class="small mute">Ranked by how many readers linked them (OpenBible.info).</p>${items.join('')}`}
   else if(S.stab==='orig'){const o=await getJSON(`o/${b}.json`);const ws=o[c]?.[v]||[];if(!live())return;
     B.innerHTML=`<p class="small mute">${b<39?'Hebrew (Leningrad Codex)':'Greek New Testament'} word by word. Tap a word for its Strong's entry and every place it appears.</p><div class="words" ${b<39?'dir="rtl"':''}>${ws.map(w=>`<button class="w" ${w[3]?`data-lex="${w[3]}"`:''} dir="ltr"><span class="o" ${b<39?'dir="rtl"':''}>${esc(w[0])}</span><span class="x">${esc(w[1])}</span><span class="g">${esc(w[2])}</span><span class="s">${esc(w[3])}${w[4]?' · '+esc(w[4]):''}</span></button>`).join('')}</div>`}
-  else if(S.stab==='cmp'){const r=refStr(b,c,v);const rows=await Promise.all(Object.keys(TRN).map(async t=>{try{const bk=await book(t,b);return`<div class="cmp"><b>${t} · ${TRN[t]}</b><div>${esc(bk[c-1]?.[v-1]||'—')}</div></div>`}catch(e){return''}}));if(!live())return;
+  else if(S.stab==='cmp'){const r=refStr(b,c,v);const rows=await Promise.all(Object.keys(TRN).map(async t=>{try{const bk=await book(t,b,c);return`<div class="cmp"><b>${t} · ${TRN[t]}</b><div>${esc(bk[c-1]?.[v-1]||'—')}</div></div>`}catch(e){return''}}));if(!live())return;
     B.innerHTML=rows.join('')+`<h4 style="margin:16px 0 6px">Copyrighted translations</h4><p class="small mute">These open on BibleGateway, which is licensed to show them.</p><div class="lnk">${EXT.map(t=>`<a href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(r)}&version=${t}" target="_blank" rel="noopener">${t}</a>`).join('')}</div><p><a href="https://www.biblegateway.com/verse/en/${encodeURIComponent(r)}" target="_blank" rel="noopener">See this verse in every English translation →</a></p>`}
   else if(S.stab==='exp'){B.innerHTML=`<div class="seg" id="lens"><button data-l="meaning" aria-pressed="false">Meaning &amp; context</button><button data-l="words" aria-pressed="false">Word study</button><button data-l="devo" aria-pressed="false">Devotional</button><button data-l="tw" aria-pressed="false">Tomorrow's World view</button><button data-l="views" aria-pressed="false">Other views</button></div><div class="answer" id="expOut" aria-live="polite"><p class="mute small">Pick a lens and Claude will explain this verse.</p></div>`}
   else if(S.stab==='tw'){const r=refStr(b,c,v),q=encodeURIComponent(`site:tomorrowsworld.org "${NAMES[b]} ${c}:${v}"`);const ch=encodeURIComponent(`site:tomorrowsworld.org "${NAMES[b]} ${c}"`);
@@ -450,7 +466,7 @@ async function openLex(sn){openDlg('<p class="loading">Opening the lexicon…</p
   <p><b>Definition:</b> ${esc(e[4])}</p>${e[3]?`<p class="mute"><b>Derivation:</b> ${esc(e[3])}</p>`:''}<p><b>KJV renders it:</b> ${esc(e[5])}</p>
   <h3 style="margin-top:16px">Concordance · ${e[6]} verse${e[6]===1?'':'s'}</h3><div id="occ"></div><button id="occMore" class="hide">Show more</button>`);
   const idx=await getJSON(sn[0]==='H'?'idxH.json':'idxG.json');const all=idx[sn]||[];let n=0;
-  const more=async()=>{const sl=all.slice(n,n+40);n+=sl.length;const html=await Promise.all(sl.map(async id=>{const [b,c,v]=unv(id);const bk=await book(S.tr,b);return`<div class="xr"><button class="ref" data-ref="${b}.${c}.${v}">${refStr(b,c,v)}</button><div>${esc(bk[c-1]?.[v-1]||'')}</div></div>`}));
+  const more=async()=>{const sl=all.slice(n,n+40);n+=sl.length;const html=await Promise.all(sl.map(async id=>{const [b,c,v]=unv(id);const bk=await book(S.tr,b,c);return`<div class="xr"><button class="ref" data-ref="${b}.${c}.${v}">${refStr(b,c,v)}</button><div>${esc(bk[c-1]?.[v-1]||'')}</div></div>`}));
     $('occ')?.insertAdjacentHTML('beforeend',html.join(''));$('occMore')?.classList.toggle('hide',n>=all.length)};
   $('occMore').onclick=more;more()}
 
@@ -463,13 +479,13 @@ $('sForm').onsubmit=async e=>{e.preventDefault();const q=$('sQ').value.trim();if
   const sm=q.toUpperCase().match(/^([HG])0*(\d+)$/);if(sm){openLex(sm[1]+sm[2]);return}
   const scope=$('sScope').value,mode=$('sMode').value;
   const books=[...Array(66).keys()].filter(b=>scope==='all'||(scope==='ot'&&b<39)||(scope==='nt'&&b>=39)||(scope==='book'&&b===S.b));
-  await loadAll(S.tr,books,(d,n)=>$('sStatus').textContent=`Loading ${S.tr}… ${Math.round(d/n*100)}%`);
+  SR.t=S.tr==='NKJV'?'KJV':S.tr;await loadAll(SR.t,books,(d,n)=>$('sStatus').textContent=`Loading ${SR.t}… ${Math.round(d/n*100)}%`);
   const words=q.toLowerCase().split(/\s+/).filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
   const tests=mode==='phrase'?[new RegExp('\\b'+words.join('\\s+')+'\\b','i')]:words.map(w=>new RegExp('\\b'+w+'\\b','i'));
   SR.rx=new RegExp(mode==='phrase'?'\\b'+words.join('\\s+')+'\\b':'\\b('+words.join('|')+')\\b','gi');
   const hits=[],per={};
-  for(const b of books){const k=ck(b),bk=cache[`b/${S.tr}/c${k}.json`][b-CK[k]];bk.forEach((ch,ci)=>ch.forEach((t,vi)=>{if(mode==='any'?tests.some(r=>r.test(t)):tests.every(r=>r.test(t))){hits.push([b,ci+1,vi+1]);per[b]=(per[b]||0)+1}}))}
-  SR.hits=hits;SR.n=0;$('sStatus').textContent=`${hits.length.toLocaleString()} verse${hits.length===1?'':'s'} in the ${TRN[S.tr]}`;
+  for(const b of books){const k=ck(b),bk=cache[`b/${SR.t}/c${k}.json`][b-CK[k]];bk.forEach((ch,ci)=>ch.forEach((t,vi)=>{if(mode==='any'?tests.some(r=>r.test(t)):tests.every(r=>r.test(t))){hits.push([b,ci+1,vi+1]);per[b]=(per[b]||0)+1}}))}
+  SR.hits=hits;SR.n=0;$('sStatus').textContent=`${hits.length.toLocaleString()} verse${hits.length===1?'':'s'} in the ${TRN[SR.t]}${S.tr==='NKJV'?' (word search uses the KJV; NKJV is read online)':''}`;
   const top=Object.entries(per).sort((a,b)=>b[1]-a[1]).slice(0,10),mx=top[0]?.[1]||1;
   $('sDist').innerHTML=top.length>1?'<div class="small mute">Where it appears most</div>'+top.map(([b,n])=>`<div class="r" data-sb="${b}"><span>${NAMES[b]}</span><i style="width:${n/mx*100}%"></i><b>${n}</b></div>`).join(''):'';
   showHits();
@@ -478,7 +494,7 @@ $('sForm').onsubmit=async e=>{e.preventDefault();const q=$('sQ').value.trim();if
     if(m.length)$('sLex').innerHTML=`<div class="card" style="margin:12px 0"><b>Original words behind “${esc(w)}”</b><p class="small mute">Strong's entries the KJV translates this way. Tap one for its meaning and every occurrence.</p><div class="chips">${m.map(([k,e])=>`<button class="chip" data-lex="${k}">${esc(e[0])} · ${esc(e[1])} <span class="mute">&nbsp;${k} · ${e[6]}</span></button>`).join('')}</div></div>`}}};
 function showHits(filterB){const list=filterB!=null?SR.hits.filter(h=>h[0]===filterB):SR.hits;if(filterB!=null){SR.n=0;$('sRes').innerHTML=''}SR.list=list;moreHits()}
 function moreHits(){const sl=SR.list.slice(SR.n,SR.n+60);SR.n+=sl.length;
-  $('sRes').insertAdjacentHTML('beforeend',sl.map(([b,c,v])=>{const k=ck(b),t=esc(cache[`b/${S.tr}/c${k}.json`][b-CK[k]][c-1][v-1]);SR.rx.lastIndex=0;return`<div class="res"><button class="rf" data-ref="${b}.${c}.${v}">${refStr(b,c,v)}</button><div>${t.replace(SR.rx,'<mark>$&</mark>')}</div></div>`}).join(''));
+  $('sRes').insertAdjacentHTML('beforeend',sl.map(([b,c,v])=>{const k=ck(b),t=esc(cache[`b/${SR.t}/c${k}.json`][b-CK[k]][c-1][v-1]);SR.rx.lastIndex=0;return`<div class="res"><button class="rf" data-ref="${b}.${c}.${v}">${refStr(b,c,v)}</button><div>${t.replace(SR.rx,'<mark>$&</mark>')}</div></div>`}).join(''));
   $('sMore').classList.toggle('hide',SR.n>=SR.list.length)}
 $('sMore').onclick=moreHits;
 $('sDist').addEventListener('click',e=>{const r=e.target.closest('[data-sb]');if(r)showHits(+r.dataset.sb)});
@@ -492,7 +508,7 @@ const PLANS={year:['Whole Bible in a year',365,()=>CH],nt90:['New Testament in 9
 async function renderToday(){if(!META)return;const now=new Date();const hr=now.getHours();
   $('hHi').textContent=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';$('hDate').textContent=now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
   const [b,c,v]=VOTD[doy(now)%VOTD.length];
-  $('votdLbl').textContent=`Verse of the day · ${refStr(b,c,v)}`;try{const bk=await book(S.tr,b);$('votdText').textContent=bk[c-1][v-1]}catch(e){}
+  $('votdLbl').textContent=`Verse of the day · ${refStr(b,c,v)}`;try{const bk=await book(S.tr,b,c);$('votdText').textContent=bk[c-1][v-1]}catch(e){}
   $('votdOpen').onclick=()=>go(b,c,v,false);$('votdStudy').onclick=()=>go(b,c,v,true);
   const vid0=vid(b,c,v);$('votdMem').textContent=U.mem.includes(vid0)?'Memorizing ✓':'Memorize';$('votdMem').onclick=()=>{toggleMem(vid0);renderToday()};
   const L=U.last||[42,3];$('contTxt').textContent=`${NAMES[L[0]]} ${L[1]}`;$('contBtn').onclick=()=>go(L[0],L[1]);
@@ -556,9 +572,24 @@ function memRender(el){const t=el.dataset.t,st=+el.dataset.st||0;const words=t.s
   el.querySelector('.tx').textContent=st===0?t:st===1?words.map((w,i)=>i%2?w.replace(/[A-Za-z’']/g,'_'):w).join(' '):words.map(w=>w.replace(/^([^A-Za-z]*[A-Za-z])[A-Za-z’']*/,'$1…')).join(' ');
   el.querySelector('[data-memstep]').textContent=['Practise: hide words','Practise: first letters only','Show full verse'][st]}
 async function openMem(){const L=U.mem;if(!L.length){openDlg(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Memory verses</h2><button data-close>Close</button></div><p class="mute">Tap <b>Memorize</b> on any verse (in the study panel or the verse of the day) to add it here, then practise by hiding words until you know it by heart.</p>`);return}
-  const rows=await Promise.all(L.map(async id=>{const [b,c,v]=unv(id);let t='';try{t=(await book(S.tr,b))[c-1][v-1]}catch(e){}return`<div class="mem" data-t="${esc(t)}" data-st="0"><button class="ref" data-ref="${b}.${c}.${v}">${refStr(b,c,v)}</button><div class="tx">${esc(t)}</div><div class="row"><button class="chip" data-memstep="1">Practise: hide words</button><button class="chip" data-memrm="${id}">Remove</button></div></div>`}));
+  const rows=await Promise.all(L.map(async id=>{const [b,c,v]=unv(id);let t='';try{t=(await book(S.tr,b,c))[c-1][v-1]}catch(e){}return`<div class="mem" data-t="${esc(t)}" data-st="0"><button class="ref" data-ref="${b}.${c}.${v}">${refStr(b,c,v)}</button><div class="tx">${esc(t)}</div><div class="row"><button class="chip" data-memstep="1">Practise: hide words</button><button class="chip" data-memrm="${id}">Remove</button></div></div>`}));
   openDlg(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Memory verses</h2><button data-close>Close</button></div><p class="small mute">Say the verse aloud, then tap Practise to hide more of it.</p>${rows.join('')}`)}
 $('memBtn').onclick=()=>{const id=vid(S.b,S.c,S.sel);toggleMem(id);$('memBtn').textContent=U.mem.includes(id)?'Memorizing ✓':'Memorize'};
+
+
+/* ---------- NKJV setup ---------- */
+function nkMenu(){const c=nkCfg();if(c){TRN.NKJV='New King James Version'}else delete TRN.NKJV;
+  const cur=S.tr;$('trSel').innerHTML=Object.keys(TRN).map(k=>`<option value="${k}">${k}</option>`).join('');if(!TRN[cur]){S.tr='KJV'}$('trSel').value=S.tr;
+  $('nkMsg').textContent=c?`Connected: ${c.name}. Pick NKJV in the translation list at the top.`:'Sign up free at api.bible, choose NKJV as one of your Bibles, then paste your key here. It stays on this device.';
+  $('nkSave').textContent=c?'Remove':'Save';$('nkKey').classList.toggle('hide',!!c)}
+$('nkSave').onclick=async()=>{if(nkCfg()){ls.set('nkjv',null);try{Object.keys(localStorage).filter(k=>k.startsWith('selah.nkc.')).forEach(k=>localStorage.removeItem(k))}catch(e){}if(S.tr==='NKJV'){S.tr=U.tr='KJV';save()}nkMenu();renderChapter();return}
+  const key=$('nkKey').value.trim();if(!key)return;$('nkMsg').textContent='Checking your key…';
+  try{const r=await fetch(`${ABASE}/bibles?abbreviation=NKJV`,{headers:{'api-key':key}});
+    if(r.status===401||r.status===403)throw new Error('API.Bible did not accept that key. Check you copied all of it.');if(!r.ok)throw new Error('API.Bible answered with error '+r.status+'.');
+    const j=await r.json();const list=(j.data||[]).filter(x=>/NKJV/i.test((x.abbreviation||'')+' '+(x.abbreviationLocal||'')+' '+(x.name||'')+' '+(x.nameLocal||''))||/new king james/i.test((x.name||'')+' '+(x.nameLocal||'')));
+    if(!list.length)throw new Error('Your key works, but NKJV is not on your account yet. In the API.Bible dashboard, add NKJV to your Bibles, then try again.');
+    const bb=list[0];ls.set('nkjv',{key,id:bb.id,name:bb.nameLocal||bb.name||'NKJV'});$('nkKey').value='';nkMenu()}
+  catch(e){$('nkMsg').textContent=e instanceof TypeError?"Couldn't reach API.Bible. Check your internet. (The online Claude version can't connect to it; use the Android app.)":e.message}};
 
 /* ---------- settings ---------- */
 function applySettings(){document.documentElement.style.setProperty('--fs',U.fs||1);$('fsVal').textContent=Math.round((U.fs||1)*100)+'%';
@@ -576,7 +607,7 @@ async function renderJournal(){const fd=ts=>new Date(ts).toLocaleDateString(unde
   const ne=Object.entries(U.notes).sort((a,b)=>b[1].ts-a[1].ts);
   $('jNotes').innerHTML=ne.length?ne.map(([id,n])=>{const [b,c,v]=unv(+id);return`<div class="jitem"><button class="ref" data-ref="${b}.${c}.${v}">${refStr(b,c,v)}</button><div>${esc(n.t)}</div><div class="small mute">${fd(n.ts)}</div></div>`}).join(''):'<p class="mute">Tap a verse, then Note, to write one.</p>';
   const he=Object.entries(U.hl).map(([id,h])=>[+id,h]).sort((a,b)=>a[0]-b[0]);
-  $('jHl').innerHTML=he.length?(await Promise.all(he.slice(0,200).map(async([id,h])=>{const [b,c,v]=unv(id);let t='';try{t=(await book(S.tr,b))[c-1][v-1]}catch(e){}return`<div class="jitem"><button class="ref" data-ref="${b}.${c}.${v}">${refStr(b,c,v)}</button><div class="v h${h}" style="cursor:default">${esc(t)}</div></div>`}))).join(''):'<p class="mute">Highlight verses from the study panel.</p>'}
+  $('jHl').innerHTML=he.length?(await Promise.all(he.slice(0,200).map(async([id,h])=>{const [b,c,v]=unv(id);let t='';try{t=(await book(S.tr,b,c))[c-1][v-1]}catch(e){}return`<div class="jitem"><button class="ref" data-ref="${b}.${c}.${v}">${refStr(b,c,v)}</button><div class="v h${h}" style="cursor:default">${esc(t)}</div></div>`}))).join(''):'<p class="mute">Highlight verses from the study panel.</p>'}
 
 
 /* ---------- service notes ---------- */
@@ -584,7 +615,7 @@ let SV=null,svT=null;
 function parseRange(q){const m=q.trim().replace(/[–—]/g,'-').match(/^(.*?)\s*(\d+)(?:\s*[:.]\s*(\d+)(?:\s*-\s*(?:(\d+)\s*[:.]\s*)?(\d+))?)?\s*$/);if(!m)return null;const b=findBook(m[1]);if(b<0||!META)return null;const c=+m[2],chs=META.books[b][1];if(c<1||c>chs.length)return null;
   if(!m[3])return{b,c,v:1,c2:c,v2:chs[c-1]};const v=+m[3];let c2=m[4]?+m[4]:c,v2=m[5]?+m[5]:v;if(c2<c||c2>chs.length)return null;v2=Math.min(v2,chs[c2-1]);if(v<1||v>chs[c-1]||(c2===c&&v2<v))return null;return{b,c,v,c2,v2}}
 const rngStr=r=>`${NAMES[r.b]} ${r.c}${r.v===1&&r.c2===r.c&&r.v2===META.books[r.b][1][r.c-1]?'':':'+r.v+(r.c2!==r.c?'–'+r.c2+':'+r.v2:r.v2!==r.v?'–'+r.v2:'')}`;
-async function rngText(r){const bk=await book(S.tr,r.b);const out=[];for(let c=r.c;c<=r.c2;c++){const a=c===r.c?r.v:1,z=c===r.c2?r.v2:bk[c-1].length;for(let v=a;v<=z;v++)out.push([c,v,bk[c-1][v-1]||''])}return out}
+async function rngText(r){const cs=[];for(let c=r.c;c<=r.c2;c++)cs.push(c);const bk=await book(S.tr,r.b,cs);const out=[];for(let c=r.c;c<=r.c2;c++){const a=c===r.c?r.v:1,z=c===r.c2?r.v2:bk[c-1].length;for(let v=a;v<=z;v++)out.push([c,v,bk[c-1][v-1]||''])}return out}
 function svcSave(){if(!SV)return;SV.ts=Date.now();if(!Array.isArray(U.svc))U.svc=[];const i=U.svc.findIndex(x=>x.id===SV.id);if(i<0)U.svc.unshift(SV);else U.svc[i]=SV;save();$('svcSaved').textContent='Saved';clearTimeout(svT);svT=setTimeout(()=>$('svcSaved').textContent='',1500);renderSvcList()}
 function svcOpen(n){SV=n;$('svcDate').value=n.date;$('svcTopic').value=n.topic||'';$('svcBody').value=n.body||'';$('svcRefMsg').textContent='';renderSvcScr()}
 function svcNewNote(){svcOpen({id:Date.now().toString(36),date:ymd(new Date()),topic:'',refs:[],body:'',ts:Date.now()})}
@@ -625,14 +656,14 @@ function show(v){S.view=v;['read','today','svc','search','journal','tw'].forEach
   if(v!=='read')closeStudy();if(v==='today'){renderToday();renderHomeSvc()}if(v==='journal')renderJournal();if(v==='svc')renderSvc();window.scrollTo(0,0)}
 $('tabs').addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(t)show(t.dataset.v)});
 $('trSel').onchange=()=>{S.tr=U.tr=$('trSel').value;save();renderChapter();if(S.sel)selectVerse(S.sel,true)};
-(async()=>{const t=await use('tts');if(!t){const SS=window.speechSynthesis;if(!SS)return;const B=$('listenBtn');B.classList.remove('hide');B.onclick=async()=>{if(SS.speaking){SS.cancel();B.textContent='▶ Listen';return}const bk=await book(S.tr,S.b);const parts=[`${NAMES[S.b]} chapter ${S.c}.`].concat(bk[S.c-1].filter(Boolean));B.textContent='■ Stop';parts.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang='en';if(i===parts.length-1)u.onend=()=>B.textContent='▶ Listen';SS.speak(u)})};return}const B=$('listenBtn');B.classList.remove('hide');let on=false;
+(async()=>{const t=await use('tts');if(!t){const SS=window.speechSynthesis;if(!SS)return;const B=$('listenBtn');B.classList.remove('hide');B.onclick=async()=>{if(SS.speaking){SS.cancel();B.textContent='▶ Listen';return}const bk=await book(S.tr,S.b,S.c);const parts=[`${NAMES[S.b]} chapter ${S.c}.`].concat(bk[S.c-1].filter(Boolean));B.textContent='■ Stop';parts.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang='en';if(i===parts.length-1)u.onend=()=>B.textContent='▶ Listen';SS.speak(u)})};return}const B=$('listenBtn');B.classList.remove('hide');let on=false;
   t.onState(({state})=>{on=state==='speaking'||state==='paused';B.textContent=on?'■ Stop':'▶ Listen'});
-  B.onclick=async()=>{if(on){t.stop();return}try{const bk=await book(S.tr,S.b);const lines=[{text:`${NAMES[S.b]} chapter ${S.c}.`,language:'en'}].concat(bk[S.c-1].filter(Boolean).map(x=>({text:x.slice(0,1900)})));B.textContent='■ Stop';await t.speak(lines)}catch(e){B.textContent=e?.code==='not_granted'?'Audio off':'▶ Listen';if(e?.code==='not_granted')B.classList.add('hide')}}})();
+  B.onclick=async()=>{if(on){t.stop();return}try{const bk=await book(S.tr,S.b,S.c);const lines=[{text:`${NAMES[S.b]} chapter ${S.c}.`,language:'en'}].concat(bk[S.c-1].filter(Boolean).map(x=>({text:x.slice(0,1900)})));B.textContent='■ Stop';await t.speak(lines)}catch(e){B.textContent=e?.code==='not_granted'?'Audio off':'▶ Listen';if(e?.code==='not_granted')B.classList.add('hide')}}})();
 
 function renderAll(){applySettings();S.tr=U.tr&&TRN[U.tr]?U.tr:'KJV';$('trSel').value=S.tr;if(S.view==='read')renderChapter();else if(S.view==='today')renderToday();else if(S.view==='journal')renderJournal()}
-(async()=>{$('trSel').innerHTML=Object.entries(TRN).map(([k,n])=>`<option value="${k}">${k}</option>`).join('');
+(async()=>{if(nkCfg())TRN.NKJV='New King James Version';$('trSel').innerHTML=Object.entries(TRN).map(([k,n])=>`<option value="${k}">${k}</option>`).join('');
   S.tr=TRN[U.tr]?U.tr:'KJV';$('trSel').value=S.tr;if(U.last){S.b=U.last[0];S.c=U.last[1]}
-  renderChapter();applySettings();try{META=await getJSON('meta.json');META.books.forEach((bk,b)=>bk[1].forEach((_,c)=>CH.push([b,c+1])))}catch(e){}renderToday();renderHomeSvc()})();
+  nkMenu();renderChapter();applySettings();try{META=await getJSON('meta.json');META.books.forEach((bk,b)=>bk[1].forEach((_,c)=>CH.push([b,c+1])))}catch(e){}renderToday();renderHomeSvc()})();
 }
 </script>
 </body>
