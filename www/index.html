@@ -199,6 +199,10 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 .sref{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:22px;padding:2px 4px 2px 14px;background:var(--soft)}
 .sref .ref{font:600 16px Literata,serif;min-height:40px}
 .sref .x{border:0;background:none;min-height:36px;width:36px;padding:0;font-size:20px;color:var(--mute);border-radius:50%}
+.svcbar{display:flex;gap:8px;flex-wrap:wrap}.svcbar button{flex:1 1 auto}
+.svcbar .primary{background:var(--rib);color:#fff;border-color:var(--rib);font-weight:600;flex:2 1 140px}
+.svcmon{font:600 13px Figtree;color:var(--rib);margin:14px 0 2px;text-transform:none}
+.arch-tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--soft);color:var(--mute);margin-left:6px;vertical-align:2px}
 .svclist .it{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .svclist .it b{display:block}
 </style>
@@ -214,9 +218,13 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
       <p class="small" id="svcRefMsg" style="margin:0;color:var(--rib)"></p>
       <div id="svcScr"></div>
       <label>Notes<textarea id="svcBody" rows="8" placeholder="Main points, quotes, things to study later…"></textarea></label>
-      <div class="row"><span class="small mute" id="svcSaved"></span><span style="margin-left:auto" class="row"><button id="svcCopy">Copy</button><button id="svcDel">Delete</button></span></div>
+      <div class="svcbar"><button id="svcSaveBtn" class="primary">Save notes</button><button id="svcArch">Archive</button><button id="svcCopy">Copy</button><button id="svcDel">Delete</button></div>
+      <p class="small mute" id="svcSaved" style="margin:0"></p>
     </div>
-    <div class="card"><h3>Past services</h3><div class="svclist" id="svcList"></div></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">Saved notes</h3><div class="seg" id="svcWhich"><button data-w="saved" aria-pressed="true">Saved</button><button data-w="arch" aria-pressed="false">Archive</button></div></div>
+      <input id="svcFind" placeholder="Find by topic, scripture or words" aria-label="Find service notes" style="margin:10px 0 4px">
+      <div class="svclist" id="svcList"></div></div>
   </div>
 </section>
 
@@ -564,7 +572,7 @@ $('tools').innerHTML=TOOLS.map(([k,t,d,ic])=>`<button class="tool" data-tool="${
 $('tools').addEventListener('click',e=>{const t=e.target.closest('[data-tool]');if(!t)return;const k=t.dataset.tool;
   if(k==='books')openBooks();else if(k==='topics')openTopics();else if(k==='mem')openMem();else if(k==='ask'){$('askQ').scrollIntoView({block:'center'});$('askQ').focus()}else show(k)});
 $('hGo').onsubmit=e=>{e.preventDefault();const q=$('hQ').value.trim();if(!q)return;const r=parseRef(q);if(r){go(r.b,r.c,r.v,!!r.v);return}show('search');$('sQ').value=q;$('sForm').requestSubmit()};
-function renderHomeSvc(){const L=(U.svc||[]).slice(0,3);$('hSvc').innerHTML=L.length?L.map(n=>`<div class="it"><div><b>${esc(n.topic||'Untitled')}</b><span class="small mute">${esc(new Date(n.date+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))}</span></div><button class="chip" data-hsvc="${esc(n.id)}">Open</button></div>`).join(''):'<p class="small mute">Notes you take in service appear here.</p>'}
+function renderHomeSvc(){const L=(U.svc||[]).filter(n=>!n.arch).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.ts-a.ts).slice(0,3);$('hSvc').innerHTML=L.length?L.map(n=>`<div class="it"><div><b>${esc(n.topic||'Untitled')}</b><span class="small mute">${esc(new Date(n.date+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))}</span></div><button class="chip" data-hsvc="${esc(n.id)}">Open</button></div>`).join(''):'<p class="small mute">Notes you take in service appear here.</p>'}
 $('hSvc').addEventListener('click',e=>{const o=e.target.closest('[data-hsvc]');if(!o)return;const n=U.svc.find(x=>x.id===o.dataset.hsvc);if(n){show('svc');svcOpen(n);renderSvcList()}});
 $('hSvcNew').onclick=()=>{show('svc');svcNewNote();renderSvcList();$('svcTopic').focus()};
 
@@ -669,8 +677,9 @@ function parseRefList(q){const out=[],bad=[];let ctx=null;
   return{out,bad}}
 const rngStr=r=>`${NAMES[r.b]} ${r.c}${r.v===1&&r.c2===r.c&&r.v2===META.books[r.b][1][r.c-1]?'':':'+r.v+(r.c2!==r.c?'–'+r.c2+':'+r.v2:r.v2!==r.v?'–'+r.v2:'')}`;
 async function rngText(r){const cs=[];for(let c=r.c;c<=r.c2;c++)cs.push(c);const bk=await book(S.tr,r.b,cs);const out=[];for(let c=r.c;c<=r.c2;c++){const a=c===r.c?r.v:1,z=c===r.c2?r.v2:bk[c-1].length;for(let v=a;v<=z;v++)out.push([c,v,bk[c-1][v-1]||''])}return out}
-function svcSave(){if(!SV)return;SV.ts=Date.now();if(!Array.isArray(U.svc))U.svc=[];const i=U.svc.findIndex(x=>x.id===SV.id);if(i<0)U.svc.unshift(SV);else U.svc[i]=SV;save();$('svcSaved').textContent='Saved';clearTimeout(svT);svT=setTimeout(()=>$('svcSaved').textContent='',1500);renderSvcList()}
-function svcOpen(n){SV=n;$('svcDate').value=n.date;$('svcTopic').value=n.topic||'';$('svcBody').value=n.body||'';$('svcRefMsg').textContent='';renderSvcScr()}
+function svcSave(){if(!SV)return;SV.ts=Date.now();if(!Array.isArray(U.svc))U.svc=[];const i=U.svc.findIndex(x=>x.id===SV.id);if(i<0)U.svc.unshift(SV);else U.svc[i]=SV;save();svcStamp();renderSvcList();renderHomeSvc()}
+function svcStamp(){if(!SV)return;const inList=(U.svc||[]).some(x=>x.id===SV.id);$('svcSaved').textContent=inList?`${SV.arch?'Archived':'Saved'} · ${new Date(SV.ts).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}`:'New notes. Saved automatically as you type.';$('svcArch').textContent=SV.arch?'Restore':'Archive';$('svcArch').disabled=!inList}
+function svcOpen(n){SV=n;$('svcDate').value=n.date;$('svcTopic').value=n.topic||'';$('svcBody').value=n.body||'';$('svcRefMsg').textContent='';renderSvcScr();svcStamp()}
 function svcNewNote(){svcOpen({id:Date.now().toString(36),date:ymd(new Date()),topic:'',refs:[],body:'',ts:Date.now()})}
 function renderSvcScr(){const el=$('svcScr');if(!SV.refs.length){el.innerHTML='<p class="small mute">No scriptures yet.</p>';return}
   el.innerHTML='<div class="chips scrl">'+SV.refs.map((r,i)=>`<span class="sref"><button class="ref" data-pass="${i}">${esc(rngStr(r))}</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(rngStr(r))}">×</button></span>`).join('')+'</div>'}
@@ -679,7 +688,16 @@ async function openPassage(r){openDlg('<p class="loading">Opening…</p>');let t
   <p class="small mute">${esc(TRN[S.tr])} · change the translation at the top of the app</p>
   <div class="scr"><div class="tx">${t.map(([c,v,x])=>`<sup>${multi?c+':':''}${v}</sup>${esc(x)}`).join(' ')}</div></div>
   <div class="row" style="margin-top:12px"><a class="btnlink" href="${gw(ref)}" target="_blank" rel="noopener">Read in NKJV</a><button data-ref="${r.b}.${r.c}.${r.v}">Open in Bible</button></div>`)}
-function renderSvcList(){const L=U.svc||[];$('svcList').innerHTML=L.length?L.map(n=>`<div class="it"><div><b>${esc(n.topic||'Untitled')}</b><span class="small mute">${esc(new Date(n.date+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))} · ${n.refs.length} scripture${n.refs.length===1?'':'s'}</span></div><button class="chip" data-open="${esc(n.id)}">${SV&&SV.id===n.id?'Open now':'Open'}</button></div>`).join(''):'<p class="mute">Notes you take are kept here, newest first.</p>'}
+let svcWhich='saved';
+function renderSvcList(){const all=U.svc||[];const q=($('svcFind').value||'').trim().toLowerCase();
+  let L=all.filter(n=>svcWhich==='arch'?!!n.arch:!n.arch);
+  if(q)L=L.filter(n=>((n.topic||'')+' '+(n.body||'')+' '+n.refs.map(rngStr).join(' ')+' '+n.date).toLowerCase().includes(q));
+  L=L.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.ts-a.ts);
+  const nA=all.filter(n=>n.arch).length,nS=all.length-nA;
+  document.querySelectorAll('#svcWhich button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.w===svcWhich);b.textContent=(b.dataset.w==='arch'?'Archive':'Saved')+` (${b.dataset.w==='arch'?nA:nS})`});
+  if(!L.length){$('svcList').innerHTML=`<p class="mute">${q?'No notes match that search.':svcWhich==='arch'?'Archived notes are kept here. Open a note and tap Archive to file it away.':'Notes you save are kept here, newest service first.'}</p>`;return}
+  let mon='';$('svcList').innerHTML=L.map(n=>{const d=new Date(n.date+'T00:00:00');const m=d.toLocaleDateString(undefined,{month:'long',year:'numeric'});const h=m!==mon?`<div class="svcmon">${esc(m)}</div>`:'';mon=m;
+    return h+`<div class="it"><div><b>${esc(n.topic||'Untitled')}${SV&&SV.id===n.id?'<span class="arch-tag">open</span>':''}</b><span class="small mute">${esc(d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))} · ${n.refs.length} scripture${n.refs.length===1?'':'s'}</span></div><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="chip" data-open="${esc(n.id)}">Open</button><button class="chip" data-arch="${esc(n.id)}">${n.arch?'Restore':'Archive'}</button></span></div>`}).join('')}
 function renderSvc(){if(!SV)svcNewNote();else renderSvcScr();renderSvcList()}
 $('svcNew').onclick=()=>{svcNewNote();renderSvcList();$('svcTopic').focus()};
 $('svcDate').onchange=()=>{SV.date=$('svcDate').value||ymd(new Date());svcSave()};
@@ -691,7 +709,12 @@ $('svcRefForm').onsubmit=e=>{e.preventDefault();const q=$('svcRef').value.trim()
   $('svcRefMsg').textContent=bad.length?`Couldn't read "${bad.join('", "')}". Fix it in the box and tap Add again, or clear it.`:'';
   $('svcRef').value=bad.join(', ');if(out.length){svcSave();renderSvcScr()}};
 $('svcScr').addEventListener('click',e=>{const p=e.target.closest('[data-pass]');if(p){openPassage(SV.refs[+p.dataset.pass]);return}const r=e.target.closest('[data-rm]');if(r){SV.refs.splice(+r.dataset.rm,1);svcSave();renderSvcScr()}});
-$('svcList').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){const n=U.svc.find(x=>x.id===o.dataset.open);if(n){svcOpen(n);renderSvcList();window.scrollTo(0,0)}}});
+$('svcList').addEventListener('click',e=>{const a=e.target.closest('[data-arch]');if(a){const n=U.svc.find(x=>x.id===a.dataset.arch);if(n){n.arch=n.arch?0:Date.now();save();if(SV&&SV.id===n.id){SV=n;svcStamp()}renderSvcList();renderHomeSvc()}return}const o=e.target.closest('[data-open]');if(o){const n=U.svc.find(x=>x.id===o.dataset.open);if(n){svcOpen(n);renderSvcList();window.scrollTo(0,0)}}});
+
+$('svcSaveBtn').onclick=()=>{if(!SV)return;SV.topic=$('svcTopic').value;SV.body=$('svcBody').value;SV.date=$('svcDate').value||ymd(new Date());svcSave();const b=$('svcSaveBtn');b.textContent='Saved ✓';setTimeout(()=>b.textContent='Save notes',1500)};
+$('svcArch').onclick=()=>{if(!SV)return;SV.arch=SV.arch?0:Date.now();const was=!!SV.arch;svcSave();if(was){$('svcSaved').textContent='Archived. Find it under Archive below.';svcWhich='arch';renderSvcList()}};
+$('svcWhich').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){svcWhich=b.dataset.w;renderSvcList()}});
+$('svcFind').addEventListener('input',renderSvcList);
 $('svcDel').onclick=()=>{const b=$('svcDel');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.c='';b.textContent='Delete'},3000);return}U.svc=U.svc.filter(x=>x.id!==SV.id);save();b.dataset.c='';b.textContent='Delete';svcNewNote();renderSvcList()};
 $('svcCopy').onclick=async()=>{const refs=SV.refs.map(r=>`${rngStr(r)} - ${gw(rngStr(r))}`);
   const txt=`${SV.topic||'Service notes'}\n${new Date(SV.date+'T00:00:00').toDateString()}\n\nSCRIPTURES\n${refs.join('\n')}\n\nNOTES\n${SV.body||''}`;
