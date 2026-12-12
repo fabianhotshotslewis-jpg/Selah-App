@@ -1,4 +1,4 @@
-# God's Word Study Bible (GW Study Bible) — Android
+# LCG Study Bible — Android (independent app)
 
 Every push to `main` builds a fresh APK. Get it from **Releases** (latest "Selah build"), download `Selah.apk` on your phone and install it (allow "install unknown apps" when asked).
 
