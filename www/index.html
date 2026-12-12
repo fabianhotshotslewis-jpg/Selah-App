@@ -653,8 +653,20 @@ async function renderJournal(){const fd=ts=>new Date(ts).toLocaleDateString(unde
 
 /* ---------- service notes ---------- */
 let SV=null,svT=null;
-function parseRange(q){const m=q.trim().replace(/[–—]/g,'-').match(/^(.*?)\s*(\d+)(?:\s*[:.]\s*(\d+)(?:\s*-\s*(?:(\d+)\s*[:.]\s*)?(\d+))?)?\s*$/);if(!m)return null;const b=findBook(m[1]);if(b<0||!META)return null;const c=+m[2],chs=META.books[b][1];if(c<1||c>chs.length)return null;
+function parseRange(q){const m=q.trim().replace(/[–—]/g,'-').match(/^(.*?)\s*(\d+)(?:\s*[:.]\s*(\d+)(?:\s*-\s*(?:(\d+)\s*[:.]\s*)?(\d+))?)?\s*$/);if(!m)return null;const b=findBook(m[1]);if(b<0||!META)return null;const c=+m[2],chs=META.books[b][1];if(!m[3]&&chs.length===1&&c>=1&&c<=chs[0])return{b,c:1,v:c,c2:1,v2:c};if(c<1||c>chs.length)return null;
   if(!m[3])return{b,c,v:1,c2:c,v2:chs[c-1]};const v=+m[3];let c2=m[4]?+m[4]:c,v2=m[5]?+m[5]:v;if(c2<c||c2>chs.length)return null;v2=Math.min(v2,chs[c2-1]);if(v<1||v>chs[c-1]||(c2===c&&v2<v))return null;return{b,c,v,c2,v2}}
+
+function cleanRef(p){return p.replace(/[–—]/g,'-').replace(/^\s*(st\.?|saint)\s+/i,'').replace(/[.\s:;,]+$/,'').replace(/\s*([:.-])\s*/g,'$1').trim()}
+function parseRefList(q){const out=[],bad=[];let ctx=null;
+  const parts=q.replace(/\band\b|&/gi,',').split(/[;,\n]+/).map(cleanRef).filter(Boolean);
+  for(const p of parts){let r=null;
+    if(/^\d+(-\d+)?$/.test(p)&&ctx){// verse(s) in the same chapter
+      const [v,v2]=p.split('-').map(Number);r=parseRange(`${NAMES[ctx.b]} ${ctx.c}:${v}${v2?'-'+v2:''}`)}
+    else if(/^\d+:\d+(-\d+(:\d+)?)?$/.test(p)&&ctx){r=parseRange(`${NAMES[ctx.b]} ${p}`)}
+    else r=parseRange(p);
+    if(r){const L=out[out.length-1];if(L&&L.b===r.b&&L.c2===r.c&&L.c===r.c&&r.c2===r.c&&r.v===L.v2+1&&!(r.v===1&&r.v2===META.books[r.b][1][r.c-1]&&!/:/.test(p)))L.v2=r.v2;else out.push(r);ctx={b:r.b,c:r.c2}}
+    else bad.push(p)}
+  return{out,bad}}
 const rngStr=r=>`${NAMES[r.b]} ${r.c}${r.v===1&&r.c2===r.c&&r.v2===META.books[r.b][1][r.c-1]?'':':'+r.v+(r.c2!==r.c?'–'+r.c2+':'+r.v2:r.v2!==r.v?'–'+r.v2:'')}`;
 async function rngText(r){const cs=[];for(let c=r.c;c<=r.c2;c++)cs.push(c);const bk=await book(S.tr,r.b,cs);const out=[];for(let c=r.c;c<=r.c2;c++){const a=c===r.c?r.v:1,z=c===r.c2?r.v2:bk[c-1].length;for(let v=a;v<=z;v++)out.push([c,v,bk[c-1][v-1]||''])}return out}
 function svcSave(){if(!SV)return;SV.ts=Date.now();if(!Array.isArray(U.svc))U.svc=[];const i=U.svc.findIndex(x=>x.id===SV.id);if(i<0)U.svc.unshift(SV);else U.svc[i]=SV;save();$('svcSaved').textContent='Saved';clearTimeout(svT);svT=setTimeout(()=>$('svcSaved').textContent='',1500);renderSvcList()}
@@ -674,10 +686,10 @@ $('svcDate').onchange=()=>{SV.date=$('svcDate').value||ymd(new Date());svcSave()
 let svIn=null;const deb=f=>{clearTimeout(svIn);svIn=setTimeout(f,700)};
 $('svcTopic').oninput=()=>{SV.topic=$('svcTopic').value;deb(svcSave)};
 $('svcBody').oninput=()=>{SV.body=$('svcBody').value;deb(svcSave)};
-$('svcRefForm').onsubmit=e=>{e.preventDefault();const q=$('svcRef').value.trim();if(!q)return;const added=[],bad=[];
-  q.split(/\s*[;,]\s*(?=[1-3]?\s*[A-Za-z])/).forEach(p=>{const r=parseRange(p);if(r){SV.refs.push(r);added.push(rngStr(r))}else bad.push(p)});
-  $('svcRefMsg').textContent=bad.length?`Couldn't read "${bad.join('", "')}". Try a form like Rom 8:28 or Psalm 23.`:'';
-  if(added.length){$('svcRef').value=bad.join(', ');svcSave();renderSvcScr()}};
+$('svcRefForm').onsubmit=e=>{e.preventDefault();const q=$('svcRef').value.trim();if(!q)return;if(!SV)svcNewNote();const {out,bad}=parseRefList(q);
+  out.forEach(r=>SV.refs.push(r));
+  $('svcRefMsg').textContent=bad.length?`Couldn't read "${bad.join('", "')}". Fix it in the box and tap Add again, or clear it.`:'';
+  $('svcRef').value=bad.join(', ');if(out.length){svcSave();renderSvcScr()}};
 $('svcScr').addEventListener('click',e=>{const p=e.target.closest('[data-pass]');if(p){openPassage(SV.refs[+p.dataset.pass]);return}const r=e.target.closest('[data-rm]');if(r){SV.refs.splice(+r.dataset.rm,1);svcSave();renderSvcScr()}});
 $('svcList').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){const n=U.svc.find(x=>x.id===o.dataset.open);if(n){svcOpen(n);renderSvcList();window.scrollTo(0,0)}}});
 $('svcDel').onclick=()=>{const b=$('svcDel');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.c='';b.textContent='Delete'},3000);return}U.svc=U.svc.filter(x=>x.id!==SV.id);save();b.dataset.c='';b.textContent='Delete';svcNewNote();renderSvcList()};
