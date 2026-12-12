@@ -2,5 +2,5 @@
   "appId": "com.selah.worship",
   "appName": "LCG Study Bible",
   "webDir": "www",
-  "android": { "backgroundColor": "#1e409b" }
+  "android": { "backgroundColor": "#124e82" }
 }

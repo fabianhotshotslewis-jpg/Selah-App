@@ -40,12 +40,13 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;padding:8px max(3vw,12px)}
 .brand{font:600 22px/1 Literata,serif;color:var(--rib);margin-right:auto;white-space:nowrap}
 .brand small{font:500 12px Figtree;color:var(--mute);display:block;margin-top:3px}
+.brand{display:flex;align-items:center;gap:9px}.brand img{width:38px;height:38px;border-radius:9px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .top select{width:auto;max-width:42vw}
 #refBtn{font-weight:600;white-space:nowrap}
-@media(max-width:480px){.top{gap:6px;padding:8px 10px}.brand{font-size:18px}.brand small{font-size:11px}.top select{max-width:92px;padding:8px}#refBtn{padding:0 10px}}
+@media(max-width:480px){.top{gap:6px;padding:8px 10px}.brand{font-size:18px;gap:7px}.brand img{width:34px;height:34px}.brand small{font-size:11px}.top select{max-width:92px;padding:8px}#refBtn{padding:0 10px}}
 </style>
 <header class="top">
-  <div class="brand">LCG<small>Study Bible</small></div>
+  <div class="brand"><img src="img/lcg-logo.jpg" alt="Living Church of God" width="38" height="38"><span>LCG<small>Study Bible</small></span></div>
   <button id="refBtn" aria-label="Choose book and chapter">John 3</button>
   <select id="trSel" aria-label="Translation"></select>
   <button id="setBtn" aria-label="Settings" style="padding:0;width:44px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -92,7 +93,7 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
     <div class="scripture" id="chText"><p class="loading">Opening the scroll…</p></div>
     <div class="pager"><button id="prevCh">← Previous</button><button id="nextCh">Next →</button></div>
     <p class="small mute" style="margin-top:24px">Tap any verse for cross references, the Hebrew or Greek words, other translations, an explanation and Tomorrow's World resources.</p>
-    <p class="small mute">Texts: public-domain translations. Cross references: OpenBible.info (CC BY). Hebrew &amp; Greek: STEPBible.org TAHOT/TAGNT (CC BY). Lexicon: Strong's via Open Scriptures (CC BY-SA). LCG Study Bible is an independent app, not produced or endorsed by the Living Church of God or Tomorrow's World.</p>
+    <p class="small mute">Texts: public-domain translations. Cross references: OpenBible.info (CC BY). Hebrew &amp; Greek: STEPBible.org TAHOT/TAGNT (CC BY). Lexicon: Strong's via Open Scriptures (CC BY-SA). LCG Study Bible is a prototype submitted to the Living Church of God for review.</p>
   </div>
 </section>
 
@@ -232,7 +233,11 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 
 <style>
 .tw{max-width:760px;margin:0 auto}
-.twtop h2{margin:0}.twtop p{margin:4px 0 12px}
+.twhero{position:relative;border-radius:18px;overflow:hidden;margin-bottom:10px;background:#124e82;min-height:180px}
+.twhero>img{width:100%;height:200px;object-fit:cover;display:block;opacity:.9}
+.twhead{position:absolute;left:0;right:0;bottom:0;display:flex;gap:12px;align-items:flex-end;padding:14px;background:linear-gradient(transparent,rgba(10,30,60,.88) 55%);color:#fff}
+.twhead h2{margin:0;font-size:clamp(20px,5vw,26px);line-height:1.15;color:#fff}.twhead p{margin:3px 0 0;color:rgba(255,255,255,.85)}
+.tlogo{width:52px;height:52px;border-radius:12px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .twsearch{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .twsearch .tsw{grid-column:1/-1;order:3}
 .tsw button{min-height:36px;font-size:13px;padding:0 12px;border-radius:18px}
@@ -255,7 +260,8 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 </style>
 <section class="view hide" id="v-tw">
   <div class="tw">
-    <div class="twtop"><h2>Living Church of God Outreach Ministry</h2><p class="small mute">Tomorrow's World, LCG TV and the church's ministries. Everything opens on their own sites.</p></div>
+    <div class="twhero"><img src="img/church.jpg" alt="Living Church of God office building"><div class="twhead"><img class="tlogo" src="img/lcg-logo.jpg" alt="" width="52" height="52"><div><h2>Living Church of God Outreach Ministry</h2><p class="small">Tomorrow's World, LCG TV and the church's ministries.</p></div></div></div>
+    <p class="small mute" style="margin:0 0 12px">Everything opens on the church's own sites.</p>
     <form class="twsearch" id="twForm"><input id="twQ" placeholder="Search a topic, e.g. Holy Days" aria-label="Search topic">
       <div class="seg tsw" id="twWhere"><button type="button" data-w="sites" aria-pressed="true">Websites</button><button type="button" data-w="tw" aria-pressed="false">TW videos</button><button type="button" data-w="lcg" aria-pressed="false">LCG TV</button></div>
       <a class="btnlink" id="twGo" href="https://www.tomorrowsworld.org" target="_blank" rel="noopener">Search</a></form>
@@ -324,7 +330,7 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
   <div class="setrow"><span>Text size</span><span class="row"><button id="fsDn" aria-label="Smaller text">A−</button><b id="fsVal">100%</b><button id="fsUp" aria-label="Larger text">A+</button></span></div>
   <div class="setrow"><span>Appearance</span><span class="seg" id="thSeg"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Night</button></span></div>
   <p class="small mute" style="margin:12px 0 0">Bible texts are public domain. Cross references: OpenBible.info. Hebrew &amp; Greek: STEPBible.org. Lexicon: Strong's via Open Scriptures. NKJV and other copyrighted translations open on BibleGateway.</p>
-  <p class="small mute" style="margin:8px 0 0">LCG Study Bible is an independent app. It is not produced or endorsed by the Living Church of God or Tomorrow's World.</p>
+  <p class="small mute" style="margin:8px 0 0">LCG Study Bible is a prototype submitted to the Living Church of God for review. The church's name and logo are used for that review.</p>
 </div></div>
 <div class="dlg hide" id="dlg" role="dialog" aria-modal="true"><div class="box" id="dlgBox"></div></div>
 
