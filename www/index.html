@@ -255,7 +255,7 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 </style>
 <section class="view hide" id="v-tw">
   <div class="tw">
-    <div class="twtop"><h2>Watch &amp; learn</h2><p class="small mute">Living Church of God and Tomorrow's World. Everything opens on their own sites.</p></div>
+    <div class="twtop"><h2>Living Church of God Outreach Ministry</h2><p class="small mute">Tomorrow's World, LCG TV and the church's ministries. Everything opens on their own sites.</p></div>
     <form class="twsearch" id="twForm"><input id="twQ" placeholder="Search a topic, e.g. Holy Days" aria-label="Search topic">
       <div class="seg tsw" id="twWhere"><button type="button" data-w="sites" aria-pressed="true">Websites</button><button type="button" data-w="tw" aria-pressed="false">TW videos</button><button type="button" data-w="lcg" aria-pressed="false">LCG TV</button></div>
       <a class="btnlink" id="twGo" href="https://www.tomorrowsworld.org" target="_blank" rel="noopener">Search</a></form>
@@ -333,7 +333,7 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
   <button data-v="svc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="13" height="18" rx="2"/><path d="M8 8h6M8 12h6M8 16h3"/><path d="M20.5 9.5 15 15l-2 .5.5-2L19 8a1.06 1.06 0 0 1 1.5 1.5z"/></svg></span>Service</button>
   <button data-v="search"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5-5"/><path d="M10.5 7.5v6M8 9.6h5"/></svg></span>Search</button>
   <button data-v="journal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.4-7.5-10A4.5 4.5 0 0 1 12 8a4.5 4.5 0 0 1 7.5 3c0 5.6-7.5 10-7.5 10z"/></svg></span>Prayer</button>
-  <button data-v="tw"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="13" rx="3"/><path d="m10.5 9 4 2.5-4 2.5z"/><path d="M8 21h8"/></svg></span>Watch</button>
+  <button data-v="tw"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="13" rx="3"/><path d="m10.5 9 4 2.5-4 2.5z"/><path d="M8 21h8"/></svg></span>Outreach</button>
 </nav>
 
 <script>
@@ -537,7 +537,7 @@ const TOOLS=[['books','Books of the Bible','Introductions to all 66 books','<pat
 ['mem','Memory verses','Learn scripture by heart','<path d="M9.5 3.5a3.5 3.5 0 0 0-3.4 4.3A3.5 3.5 0 0 0 5 14.5a3.5 3.5 0 0 0 4.5 5.5V3.5z"/><path d="M14.5 3.5a3.5 3.5 0 0 1 3.4 4.3 3.5 3.5 0 0 1 1.1 6.7 3.5 3.5 0 0 1-4.5 5.5V3.5z"/>'],
 ['journal','Prayer list','Requests and answers','<path d="M12 21s-7.5-4.4-7.5-10A4.5 4.5 0 0 1 12 8a4.5 4.5 0 0 1 7.5 3c0 5.6-7.5 10-7.5 10z"/>'],
 ['ask','Ask a question','Answers with scriptures','<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.2M12 14.5v.1"/>'],
-['tw','Tomorrow\'s World & LCG','Videos, booklets, sermons','<rect x="3" y="5" width="18" height="13" rx="3"/><path d="m10.5 9 4 2.5-4 2.5z"/>']];
+['tw','LCG Outreach Ministry','Videos, booklets, sermons','<rect x="3" y="5" width="18" height="13" rx="3"/><path d="m10.5 9 4 2.5-4 2.5z"/>']];
 $('tools').innerHTML=TOOLS.map(([k,t,d,ic])=>`<button class="tool" data-tool="${k}">${SV_ICON(ic)}<b>${t}</b><span>${d}</span></button>`).join('');
 $('tools').addEventListener('click',e=>{const t=e.target.closest('[data-tool]');if(!t)return;const k=t.dataset.tool;
   if(k==='books')openBooks();else if(k==='topics')openTopics();else if(k==='mem')openMem();else if(k==='ask'){$('askQ').scrollIntoView({block:'center'});$('askQ').focus()}else show(k)});
