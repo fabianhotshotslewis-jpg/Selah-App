@@ -52,16 +52,17 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 </header>
 
 <style>
-.app{display:grid;grid-template-columns:minmax(0,1fr);max-width:1320px;margin:0 auto;padding-bottom:84px}
+.app{display:grid;grid-template-columns:minmax(0,1fr);max-width:1320px;margin:0 auto;padding-bottom:104px}
 @media(min-width:1000px){.app.study-open{grid-template-columns:minmax(0,1fr) 440px}}
 .view{padding:clamp(18px,3vw,40px) max(4vw,16px)}
-.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{border:0;border-radius:0;background:none;min-height:60px;font-size:12px;padding:0 2px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.tabs button .ic{display:grid;place-items:center;width:46px;height:30px;border-radius:15px;transition:background .2s,color .2s}
+.tabs{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:grid;grid-template-columns:repeat(6,1fr);max-width:640px;margin:0 auto;padding:6px;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;box-shadow:0 8px 28px rgba(20,10,10,.16),0 1px 3px rgba(0,0,0,.08)}
+.tabs button{border:0;border-radius:18px;background:none;min-height:56px;font-size:11px;padding:4px 0;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;letter-spacing:.01em}
+.tabs button .ic{display:grid;place-items:center;width:44px;height:30px;border-radius:15px;transition:background .2s,color .2s,transform .2s}
 .tabs button svg{width:22px;height:22px}
-.tabs button[aria-current=page] .ic{background:color-mix(in srgb,var(--rib) 14%,transparent)}
-.tabs button[aria-current=page] svg{stroke-width:2.1}
+.tabs button[aria-current=page] .ic{background:var(--rib);color:#fff;transform:translateY(-1px)}
+.tabs button[aria-current=page] svg{stroke-width:2}
 .tabs button[aria-current=page]{color:var(--rib)}
+.tabs button:active .ic{transform:scale(.92)}
 </style>
 <div class="app" id="app">
 <main>
@@ -230,29 +231,40 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 </section>
 
 <style>
-.tw{max-width:1000px;margin:0 auto}
-.twhero{border-radius:18px;background:var(--soft);padding:clamp(20px,4vw,36px);margin-bottom:18px}
+.tw{max-width:760px;margin:0 auto}
+.twtop h2{margin:0}.twtop p{margin:4px 0 12px}
+.twsearch{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.twsearch .tsw{grid-column:1/-1;order:3}
+.tsw button{min-height:36px;font-size:13px;padding:0 12px;border-radius:18px}
+.ptabs{display:flex;gap:4px;margin:16px 0 8px;padding:4px;background:var(--soft);border-radius:14px;overflow-x:auto}
+.ptabs button{flex:1 0 auto;border:0;background:none;min-height:40px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mute);white-space:nowrap}
+.ptabs button[aria-selected=true]{background:var(--card);color:var(--rib);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.olist{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.orow{display:grid;grid-template-columns:40px minmax(0,1fr) 16px;gap:12px;align-items:center;padding:10px 14px;text-decoration:none;color:inherit;min-height:60px}
+.orow+.orow{border-top:1px solid var(--line)}
+.orow:active,.orow:hover{background:var(--soft)}
+.orow .oi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--rib) 11%,transparent);color:var(--rib)}
+.orow .oi.y{background:light-dark(#fde8e8,#3a1717);color:light-dark(#c4302b,#ff6b6b)}
+.orow .oi svg{width:20px;height:20px}
+.orow b{display:block;font-size:15px;line-height:1.25}.orow span{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
+.orow .ch{color:var(--mute)}
+.twask{margin-top:16px}.twask summary{cursor:pointer;display:flex;flex-direction:column;gap:2px;list-style:none;min-height:44px;justify-content:center}
+.twask summary::-webkit-details-marker{display:none}
+.btnlink{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--rib);color:#fff;text-decoration:none;font-weight:600;white-space:nowrap}
 .twgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
-.twgrid a{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:44px}
-.twgrid a b{display:block;color:var(--rib);margin-bottom:4px}
-.twgrid a span{font-size:14px;color:var(--mute)}
-.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--rib);color:#fff;text-decoration:none;font-weight:600;white-space:nowrap}
 </style>
 <section class="view hide" id="v-tw">
   <div class="tw">
-    <div class="twhero"><h2>Tomorrow's World &amp; LCG</h2>
-      <p class="mute">Telecasts, booklets, the magazine, the Bible Study Course, YouTube videos and the Living Church of God website. Their material opens on their sites.</p>
-      <div class="sform"><input id="twQ" placeholder="Search a topic, e.g. Holy Days, Kingdom of God"><a class="btnlink" id="twGo" href="https://www.tomorrowsworld.org" target="_blank" rel="noopener">Search</a></div>
-    </div>
-    <h3 style="margin:22px 0 10px">Watch &amp; the Living Church of God</h3>
-    <div class="twgrid" id="watchGrid"></div>
-    <div class="row" style="margin-top:10px"><a class="btnlink" id="ytTW" href="https://www.youtube.com/@tomorrowsworld" target="_blank" rel="noopener">Search Tomorrow's World videos</a><a class="btnlink" style="background:var(--ink);color:var(--bg)" id="ytLCG" href="https://www.youtube.com/@mylcgtv" target="_blank" rel="noopener">Search LCG TV videos</a></div>
-    <h3 style="margin:22px 0 10px">Tomorrow's World</h3>
-    <div class="twgrid" id="twGrid"></div>
-    <div class="card" style="margin-top:18px"><h3>What does Tomorrow's World teach about…</h3>
-      <p class="small mute">A summary by Claude of their published positions, with scriptures. Check it against tomorrowsworld.org.</p>
-      <div class="sform"><input id="twAsk" placeholder="e.g. the Sabbath, the Holy Days, the millennium"><button id="twAskBtn">Ask</button></div>
-      <div class="answer" id="twOut" aria-live="polite"></div></div>
+    <div class="twtop"><h2>Watch &amp; learn</h2><p class="small mute">Living Church of God and Tomorrow's World. Everything opens on their own sites.</p></div>
+    <form class="twsearch" id="twForm"><input id="twQ" placeholder="Search a topic, e.g. Holy Days" aria-label="Search topic">
+      <div class="seg tsw" id="twWhere"><button type="button" data-w="sites" aria-pressed="true">Websites</button><button type="button" data-w="tw" aria-pressed="false">TW videos</button><button type="button" data-w="lcg" aria-pressed="false">LCG TV</button></div>
+      <a class="btnlink" id="twGo" href="https://www.tomorrowsworld.org" target="_blank" rel="noopener">Search</a></form>
+    <div class="ptabs" role="tablist" id="twTabs"></div>
+    <div class="olist" id="twList"></div>
+    <details class="card twask"><summary><b>What does Tomorrow's World teach about…</b><span class="small mute">Summary by Claude</span></summary>
+      <p class="small mute">A summary of their published positions, with scriptures. Check it against tomorrowsworld.org.</p>
+      <div class="sform"><input id="twAsk" placeholder="e.g. the Sabbath, the millennium"><button id="twAskBtn">Ask</button></div>
+      <div class="answer" id="twOut" aria-live="polite"></div></details>
   </div>
 </section>
 </main>
@@ -261,7 +273,7 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 .study{display:none;background:var(--card);border-left:1px solid var(--line)}
 .app.study-open .study{display:block}
 @media(min-width:1000px){.study{position:sticky;top:61px;height:calc(100vh - 61px);overflow:auto}}
-@media(max-width:999px){.study{position:fixed;left:0;right:0;bottom:60px;z-index:25;max-height:72vh;overflow:auto;border-left:0;border-top:2px solid var(--rib);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18)}}
+@media(max-width:999px){.study{position:fixed;left:0;right:0;bottom:0;z-index:25;max-height:78vh;padding-bottom:calc(92px + env(safe-area-inset-bottom));overflow:auto;border-left:0;border-top:2px solid var(--rib);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18)}}
 .sh{position:sticky;top:0;background:var(--card);padding:14px 16px 8px;border-bottom:1px solid var(--line);z-index:2}
 .sh h3{font:600 22px Literata,serif;margin:0}
 .sh .row{justify-content:space-between}
@@ -426,7 +438,7 @@ async function renderStab(){document.querySelectorAll('#stTabs [data-t]').forEac
   else if(S.stab==='exp'){B.innerHTML=`<div class="seg" id="lens"><button data-l="meaning" aria-pressed="false">Meaning &amp; context</button><button data-l="words" aria-pressed="false">Word study</button><button data-l="devo" aria-pressed="false">Devotional</button><button data-l="tw" aria-pressed="false">Tomorrow's World view</button><button data-l="views" aria-pressed="false">Other views</button></div><div class="answer" id="expOut" aria-live="polite"><p class="mute small">Pick a lens and Claude will explain this verse.</p></div>`}
   else if(S.stab==='tw'){const r=refStr(b,c,v),q=encodeURIComponent(`site:tomorrowsworld.org "${NAMES[b]} ${c}:${v}"`);const ch=encodeURIComponent(`site:tomorrowsworld.org "${NAMES[b]} ${c}"`);
     B.innerHTML=`<p>Find where Tomorrow's World discusses this passage:</p><div style="display:grid;gap:8px"><a class="btnlink" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Articles citing ${esc(r)}</a><a class="btnlink" style="background:var(--ink);color:var(--bg)" href="https://www.google.com/search?q=${ch}" target="_blank" rel="noopener">Articles on ${esc(NAMES[b])} ${c}</a><a class="btnlink" href="https://www.google.com/search?q=${encodeURIComponent(`site:lcg.org "${NAMES[b]} ${c}:${v}"`)}" target="_blank" rel="noopener">LCG sermons &amp; articles citing ${esc(r)}</a><a class="btnlink" style="background:var(--ink);color:var(--bg)" href="https://www.youtube.com/@tomorrowsworld/search?query=${encodeURIComponent(NAMES[b]+' '+c)}" target="_blank" rel="noopener">Tomorrow's World videos on ${esc(NAMES[b])} ${c}</a></div>
-    <p class="small mute" style="margin-top:14px">For a quick summary of how Tomorrow's World teaches on this verse, use Explain → Tomorrow's World view.</p><div class="twgrid">${TW.slice(0,4).map(twCard).join('')}</div>`}
+    <p class="small mute" style="margin-top:14px">For a quick summary of how Tomorrow's World teaches on this verse, use Explain → Tomorrow's World view.</p><div class="olist" style="margin-top:10px">${[OUT.watch[1][0],OUT.watch[1][1],OUT.read[1][1],OUT.read[1][2]].map(orow).join('')}</div>`}
   }catch(e){if(live())B.innerHTML='<p class="mute">Could not load this. Check your connection and try again.</p>'}}
 $('stBody').addEventListener('click',e=>{const l=e.target.closest('[data-l]');if(l){document.querySelectorAll('#lens button').forEach(x=>x.setAttribute('aria-pressed',x===l));explain(l.dataset.l)}
   const w=e.target.closest('[data-lex]');if(w)openLex(w.dataset.lex)});
@@ -622,11 +634,54 @@ $('svcCopy').onclick=async()=>{const refs=SV.refs.map(r=>`${rngStr(r)} - ${gw(rn
   try{await navigator.clipboard.writeText(txt);$('svcCopy').textContent='Copied'}catch(e){$('svcCopy').textContent='Copy blocked'}setTimeout(()=>$('svcCopy').textContent='Copy',1500)};
 
 /* ---------- Tomorrow's World hub ---------- */
-const TW=[['Telecasts','Weekly programmes on prophecy, the Bible and world events.','/telecasts'],['Booklets','Free booklets on doctrine and prophecy to read online or order.','/booklets'],['Magazine','Every issue of the Tomorrow\'s World magazine.','/magazines'],['Bible Study Course','A structured, lesson-by-lesson course through the Bible.','https://online.twbiblecourse.org'],['Commentary','Short articles applying scripture to current events.','/commentary'],['News & Prophecy','World news viewed through Bible prophecy.','/news-and-prophecy'],['God\'s annual festivals','The Holy Day calendar and what each festival pictures.','/connect/gods-annual-festivals'],['Woman to Woman','Articles for Christian women and families.','/woman-to-woman'],['Webcasts','Longer video presentations.','/webcasts'],['Presentations','Live in-person events near you.','/presentations'],['Apps & podcasts','Their official apps and audio.','/our-apps'],['Order free literature','Request booklets and a magazine subscription.','/order-publications']];
-const WATCH=[['Tomorrow\'s World on YouTube','Telecasts and short videos from the Tomorrow\'s World channel.','https://www.youtube.com/@tomorrowsworld'],['LCG TV on YouTube','Sermons, Bible studies and programmes from the Living Church of God.','https://www.youtube.com/@mylcgtv'],['Living Church of God','The church\'s website: beliefs, congregations, sermons and resources.','https://www.lcg.org/']];
-const twCard=([t,d,u])=>`<a href="${u.startsWith('http')?u:'https://www.tomorrowsworld.org'+u}" target="_blank" rel="noopener"><b>${esc(t)}</b><span>${esc(d)}</span></a>`;
-$('twGrid').innerHTML=TW.map(twCard).join('');$('watchGrid').innerHTML=WATCH.map(twCard).join('');
-$('twQ').addEventListener('input',()=>{const q=$('twQ').value.trim();$('twGo').href=q?'https://www.google.com/search?q='+encodeURIComponent('site:tomorrowsworld.org OR site:lcg.org '+q):'https://www.tomorrowsworld.org';$('ytTW').href=q?'https://www.youtube.com/@tomorrowsworld/search?query='+encodeURIComponent(q):'https://www.youtube.com/@tomorrowsworld';$('ytLCG').href=q?'https://www.youtube.com/@mylcgtv/search?query='+encodeURIComponent(q):'https://www.youtube.com/@mylcgtv'});
+const IC={play:'<path d="M8 5.5v13l10-6.5z"/>',yt:'<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9.5 5 2.5-5 2.5z"/>',book:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/>',
+ mag:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 11h7M8.5 14.5h4"/>',cap:'<path d="m2.5 9 9.5-4.5L21.5 9 12 13.5z"/><path d="M6.5 11v5c3 2.5 8 2.5 11 0v-5"/>',news:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',church:'<path d="M12 2.5v4M10 4.5h4"/><path d="m5 11 7-4.5 7 4.5V21H5z"/><path d="M10 21v-4.5a2 2 0 0 1 4 0V21"/>',
+ cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+ kids:'<circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="7" r="2.5"/><path d="M3.5 20v-3a4.5 4.5 0 0 1 9 0M11.5 20v-3a4.5 4.5 0 0 1 9 0"/>',mail:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+ list:'<path d="M8 6.5h12M8 12h12M8 17.5h12"/><circle cx="4" cy="6.5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="17.5" r="1"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="6" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="m8.2 10.8 7-3.6M8.2 13.2l7 3.6"/>'};
+const TWU='https://www.tomorrowsworld.org';
+const OUT={watch:['Watch',[
+ ['yt',"Tomorrow's World on YouTube",'Telecasts and short videos','https://www.youtube.com/@tomorrowsworld',1],
+ ['yt','LCG TV on YouTube','Sermons, Bible studies and programmes','https://www.youtube.com/@mylcgtv',1],
+ ['play','Telecasts','Weekly Tomorrow\'s World programmes',TWU+'/telecasts'],
+ ['play','Webcasts','Longer video presentations',TWU+'/webcasts'],
+ ['mic','LCG sermons','Messages from the Living Church of God','https://www.lcg.org/sermons'],
+ ['mic','Podcasts & apps','Tomorrow\'s World audio and official apps',TWU+'/our-apps']]],
+ read:['Read & study',[
+ ['mag','Tomorrow\'s World magazine','Every issue online',TWU+'/magazines'],
+ ['book','Free booklets','Doctrine and prophecy, to read or order',TWU+'/booklets'],
+ ['cap','Bible Study Course','Lesson-by-lesson through the Bible','https://online.twbiblecourse.org'],
+ ['news','News & prophecy','World events through Bible prophecy',TWU+'/news-and-prophecy'],
+ ['list','Commentary','Short articles on current events',TWU+'/commentary'],
+ ['book','LCG articles & Bible studies','From the Living Church of God','https://www.lcg.org/bible-studies'],
+ ['list','Statement of beliefs','The church\'s fundamental beliefs','https://www.lcg.org/official-statement-fundamental-beliefs'],
+ ['mail','Order free literature','Booklets and a magazine subscription',TWU+'/order-publications']]],
+ church:['Church',[
+ ['church','Living Church of God','The church\'s main website','https://www.lcg.org/'],
+ ['pin','Attend with us','Find a congregation and Sabbath services','https://attend-exp.lcg.org/attend'],
+ ['cal','Holy Day calendar','God\'s annual festivals and dates',TWU+'/connect/gods-annual-festivals'],
+ ['pin','Presentations near you','Live Tomorrow\'s World events',TWU+'/presentations'],
+ ['cap','Living Education','Christian education programmes','https://www.lcgeducation.org/'],
+ ['kids','Living Youth Programs','Camps and activities for young people','https://www.livingyouth.org/'],
+ ['mail','Contact the church','Call or email','https://www.lcg.org/contact-us']]],
+ follow:['Follow',[
+ ['share','Facebook','Tomorrow\'s World','https://www.facebook.com/tomorrowsworld'],
+ ['share','Instagram','@tomorrows_world','https://instagram.com/tomorrows_world'],
+ ['share','X (Twitter)','@tomorrowsworld','https://twitter.com/tomorrowsworld'],
+ ['yt','YouTube','Tomorrow\'s World channel','https://www.youtube.com/@tomorrowsworld',1]]]};
+const orow=([ic,t,d,u,y])=>`<a class="orow" href="${u}" target="_blank" rel="noopener"><span class="oi${y?' y':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[ic]}</svg></span><span><b>${esc(t)}</b><span>${esc(d)}</span></span><svg class="ch" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></a>`;
+let twTab=ls.get('twtab','watch');if(!OUT[twTab])twTab='watch';
+function renderTW(){$('twTabs').innerHTML=Object.entries(OUT).map(([k,[n]])=>`<button role="tab" data-ot="${k}" aria-selected="${k===twTab}">${n}</button>`).join('');$('twList').innerHTML=OUT[twTab][1].map(orow).join('')}
+$('twTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ot]');if(b){twTab=b.dataset.ot;ls.set('twtab',twTab);renderTW()}});
+renderTW();
+let twWhere='sites';
+function twHref(){const q=$('twQ').value.trim();const e=encodeURIComponent(q);
+  $('twGo').href=twWhere==='tw'?(q?'https://www.youtube.com/@tomorrowsworld/search?query='+e:'https://www.youtube.com/@tomorrowsworld'):twWhere==='lcg'?(q?'https://www.youtube.com/@mylcgtv/search?query='+e:'https://www.youtube.com/@mylcgtv'):(q?'https://www.google.com/search?q='+encodeURIComponent('site:tomorrowsworld.org OR site:lcg.org '+q):TWU)}
+$('twQ').addEventListener('input',twHref);
+$('twWhere').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;twWhere=b.dataset.w;document.querySelectorAll('#twWhere button').forEach(x=>x.setAttribute('aria-pressed',x===b));twHref()});
+$('twForm').onsubmit=e=>{e.preventDefault();$('twGo').click()};
+const twCard=([t,d,u])=>`<a href="${u.startsWith('http')?u:TWU+u}" target="_blank" rel="noopener"><b>${esc(t)}</b><span>${esc(d)}</span></a>`;
 
 /* ---------- views & listen ---------- */
 function show(v){S.view=v;['read','today','svc','search','journal','tw'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
