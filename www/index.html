@@ -643,6 +643,7 @@ const IC={play:'<path d="M8 5.5v13l10-6.5z"/>',yt:'<rect x="2.5" y="5.5" width="
 const TWU='https://www.tomorrowsworld.org';
 const OUT={watch:['Watch',[
  ['yt',"Tomorrow's World on YouTube",'Telecasts and short videos','https://www.youtube.com/@tomorrowsworld',1],
+ ['yt','Tomorrow\'s World Canada','Canadian channel on YouTube','https://www.youtube.com/@tomorrowsworldcanada',1],
  ['yt','LCG TV on YouTube','Sermons, Bible studies and programmes','https://www.youtube.com/@mylcgtv',1],
  ['play','Telecasts','Weekly Tomorrow\'s World programmes',TWU+'/telecasts'],
  ['play','Webcasts','Longer video presentations',TWU+'/webcasts'],
@@ -669,7 +670,8 @@ const OUT={watch:['Watch',[
  ['share','Facebook','Tomorrow\'s World','https://www.facebook.com/tomorrowsworld'],
  ['share','Instagram','@tomorrows_world','https://instagram.com/tomorrows_world'],
  ['share','X (Twitter)','@tomorrowsworld','https://twitter.com/tomorrowsworld'],
- ['yt','YouTube','Tomorrow\'s World channel','https://www.youtube.com/@tomorrowsworld',1]]]};
+ ['yt','YouTube','Tomorrow\'s World channel','https://www.youtube.com/@tomorrowsworld',1],
+ ['yt','YouTube (Canada)','Tomorrow\'s World Canada','https://www.youtube.com/@tomorrowsworldcanada',1]]]};
 const orow=([ic,t,d,u,y])=>`<a class="orow" href="${u}" target="_blank" rel="noopener"><span class="oi${y?' y':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[ic]}</svg></span><span><b>${esc(t)}</b><span>${esc(d)}</span></span><svg class="ch" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></a>`;
 let twTab=ls.get('twtab','watch');if(!OUT[twTab])twTab='watch';
 function renderTW(){$('twTabs').innerHTML=Object.entries(OUT).map(([k,[n]])=>`<button role="tab" data-ot="${k}" aria-selected="${k===twTab}">${n}</button>`).join('');$('twList').innerHTML=OUT[twTab][1].map(orow).join('')}
