@@ -337,6 +337,10 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">Settings</h2><button id="setClose">Close</button></div>
   <div class="setrow"><span>Text size</span><span class="row"><button id="fsDn" aria-label="Smaller text">A−</button><b id="fsVal">100%</b><button id="fsUp" aria-label="Larger text">A+</button></span></div>
   <div class="setrow"><span>Appearance</span><span class="seg" id="thSeg"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Night</button></span></div>
+  <div class="setrow" style="display:block"><b>Back up my notes</b> <span class="small mute">· service notes, prayers, notes, highlights, bookmarks, memory verses, plan</span>
+    <div class="row" style="margin-top:8px"><button id="bkCopy">Copy backup</button><button id="bkShow">Restore from backup</button></div>
+    <div id="bkBox" class="hide" style="margin-top:8px"><textarea id="bkIn" rows="4" placeholder="Paste a backup here"></textarea><div class="row" style="margin-top:6px"><button id="bkRestore">Restore</button></div></div>
+    <p class="small" id="bkMsg" style="margin:6px 0 0"></p></div>
   <div class="setrow" style="display:block"><b>NKJV &amp; other Bibles</b> <span class="small mute">· read online through your free API.Bible key</span>
     <div class="sform" style="margin-top:8px"><input id="nkKey" type="password" autocomplete="off" placeholder="Paste your API.Bible key"><button id="nkSave">Save</button></div>
     <p class="small" id="nkMsg" style="margin:6px 0 0"></p><div id="nkPick"></div></div>
@@ -639,6 +643,17 @@ $('nkPick').addEventListener('click',async e=>{const c=nkCfg();if(!c)return;
   const b=e.target.closest('[data-nkid]');if(!b)return;const all=NKALL||c.all||[];const x=all.find(y=>y.id===b.dataset.nkid);if(!x)return;
   const i=c.list.findIndex(y=>y.id===x.id);if(i>=0)c.list.splice(i,1);else c.list.push({a:x.a,id:x.id,name:x.name});ls.set('nkjv',c);nkMenu()});
 
+
+/* ---------- backup / restore ---------- */
+const BK_KEYS=['hl','notes','bm','pr','svc','mem','plan','last','tr','fs','theme'];
+$('bkCopy').onclick=async()=>{const d={app:'LCG Study Bible',v:1,at:new Date().toISOString()};BK_KEYS.forEach(k=>d[k]=U[k]);const txt='LCGSB1:'+btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+  try{await navigator.clipboard.writeText(txt);$('bkMsg').textContent=`Backup copied (${(U.svc||[]).length} service notes, ${(U.pr||[]).length} prayers). Paste it somewhere safe, such as WhatsApp to yourself, Notes or email.`}
+  catch(e){$('bkBox').classList.remove('hide');$('bkIn').value=txt;$('bkIn').select();$('bkMsg').textContent='Copy blocked: the backup is in the box above. Select all and copy it.'}};
+$('bkShow').onclick=()=>{$('bkBox').classList.toggle('hide');$('bkIn').value='';$('bkIn').focus()};
+$('bkRestore').onclick=()=>{let t=$('bkIn').value.trim();try{if(t.startsWith('LCGSB1:'))t=decodeURIComponent(escape(atob(t.slice(7))));const d=JSON.parse(t);if(!d||d.app!=='LCG Study Bible')throw 0;
+    const b=$('bkRestore');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again: replaces what is on this phone';setTimeout(()=>{b.dataset.c='';b.textContent='Restore'},4000);return}
+    BK_KEYS.forEach(k=>{if(d[k]!==undefined)U[k]=d[k]});save();b.dataset.c='';b.textContent='Restore';$('bkMsg').textContent=`Restored ${(U.svc||[]).length} service notes and ${(U.pr||[]).length} prayers.`;SV=null;renderAll();applySettings()}
+  catch(e){$('bkMsg').textContent="That doesn't look like an LCG Study Bible backup. Paste the whole text, starting with LCGSB1:"}};
 /* ---------- settings ---------- */
 $('setBtn').onclick=()=>$('setDlg').classList.remove('hide');$('setClose').onclick=()=>$('setDlg').classList.add('hide');$('setDlg').addEventListener('click',e=>{if(e.target.id==='setDlg')$('setDlg').classList.add('hide')});
 function applySettings(){document.documentElement.style.setProperty('--fs',U.fs||1);$('fsVal').textContent=Math.round((U.fs||1)*100)+'%';
