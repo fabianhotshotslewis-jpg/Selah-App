@@ -325,11 +325,14 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 .chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
 .lexh{font:28px/1.2 "Noto Serif Hebrew",Literata,serif}
 </style>
-<div class="dlg hide" id="setDlg" role="dialog" aria-modal="true" aria-label="Settings"><div class="box">
+<div class="dlg hide" id="setDlg" role="dialog" aria-modal="true" aria-label="Settings"><div class="box" style="max-height:88vh;overflow:auto">
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">Settings</h2><button id="setClose">Close</button></div>
   <div class="setrow"><span>Text size</span><span class="row"><button id="fsDn" aria-label="Smaller text">A−</button><b id="fsVal">100%</b><button id="fsUp" aria-label="Larger text">A+</button></span></div>
   <div class="setrow"><span>Appearance</span><span class="seg" id="thSeg"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Night</button></span></div>
-  <p class="small mute" style="margin:12px 0 0">Bible texts are public domain. Cross references: OpenBible.info. Hebrew &amp; Greek: STEPBible.org. Lexicon: Strong's via Open Scriptures. NKJV and other copyrighted translations open on BibleGateway.</p>
+  <div class="setrow" style="display:block"><b>NKJV &amp; other Bibles</b> <span class="small mute">· read online through your free API.Bible key</span>
+    <div class="sform" style="margin-top:8px"><input id="nkKey" type="password" autocomplete="off" placeholder="Paste your API.Bible key"><button id="nkSave">Save</button></div>
+    <p class="small" id="nkMsg" style="margin:6px 0 0"></p><div id="nkPick"></div></div>
+  <p class="small mute" style="margin:12px 0 0">Bible texts are public domain. Cross references: OpenBible.info. Hebrew &amp; Greek: STEPBible.org. Lexicon: Strong's via Open Scriptures. Copyrighted translations come from API.Bible with your key, or open on BibleGateway.</p>
   <p class="small mute" style="margin:8px 0 0">LCG Study Bible is a prototype submitted to the Living Church of God for review. The church's name and logo are used for that review.</p>
 </div></div>
 <div class="dlg hide" id="dlg" role="dialog" aria-modal="true"><div class="box" id="dlgBox"></div></div>
@@ -360,9 +363,21 @@ const OFF=location.protocol==='file:';const waiters={};window.SELAH_LOAD=(p,d)=>
 function loadScript(p){return new Promise((res,rej)=>{waiters[p]=res;const el=document.createElement('script');el.src=p.replace(/\.json$/,'.js');el.onerror=()=>{delete waiters[p];rej(new Error(p))};el.onload=()=>el.remove();document.head.appendChild(el)})}
 async function getJSON(p){if(cache[p])return cache[p];if(pending[p])return pending[p];pending[p]=(OFF?loadScript(p):fetch(p).then(r=>{if(!r.ok)throw new Error(p);return r.json()})).then(j=>(cache[p]=j)).catch(e=>{delete pending[p];throw e});return pending[p]}
 const CK=[0,5,17,22,39,44,66];const ck=b=>CK.findIndex((x,i)=>b>=x&&b<CK[i+1]);
-const book=(t,b)=>{const k=ck(b);return getJSON(`b/${t}/c${k}.json`).then(a=>a[b-CK[k]])};
-/* clear old API.Bible data from earlier versions */
-try{localStorage.removeItem('selah.nkjv');Object.keys(localStorage).filter(k=>k.startsWith('selah.nkc.')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+const USFM="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(' ');
+const ABASE='https://rest.api.bible/v1';const NKB={},NKC={},NKP={},NKCOPY={};
+function nkCfg(){const c=ls.get('nkjv',null);if(c&&c.id&&!c.list){const m={key:c.key,list:[{a:'NKJV',id:c.id,name:c.name||'New King James Version'}]};ls.set('nkjv',m);return m}return c}
+const apiT=t=>{const c=nkCfg();return c&&c.list?c.list.find(x=>x.a===t):null};
+async function nkChap(t,b,c){const k=t+'.'+b+'.'+c;if(NKC[k])return NKC[k];const cached=ls.get('nkc.'+k,null)||(t==='NKJV'?ls.get('nkc.'+b+'.'+c,null):null);if(cached){NKC[k]=cached.v;if(cached.cp)NKCOPY[t]=cached.cp;return cached.v}
+  if(NKP[k])return NKP[k];const cfg=nkCfg(),bi=apiT(t);if(!bi)throw new Error('not connected');
+  NKP[k]=fetch(`${ABASE}/bibles/${bi.id}/chapters/${USFM[b]}.${c}?content-type=text&include-notes=false&include-titles=false&include-chapter-numbers=false&include-verse-numbers=true`,{headers:{'api-key':cfg.key}})
+   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{const txt=String(j.data?.content||'');const vs=[];const parts=txt.split(/\[(\d+)\]/);
+     for(let i=1;i<parts.length;i+=2){const n=+parts[i];vs[n-1]=((vs[n-1]?vs[n-1]+' ':'')+parts[i+1]).replace(/\s+/g,' ').trim()}
+     for(let i=0;i<vs.length;i++)if(vs[i]==null)vs[i]='';NKC[k]=vs;NKCOPY[t]=String(j.data?.copyright||NKCOPY[t]||'');ls.set('nkc.'+k,{v:vs,cp:NKCOPY[t]});
+     const ft=j.meta?.fumsToken;if(ft){try{new Image().src='https://fums.api.bible/f3?t='+encodeURIComponent(ft)}catch(e){}}delete NKP[k];return vs})
+   .catch(e=>{delete NKP[k];throw e});return NKP[k]}
+const book=(t,b,need)=>{if(apiT(t)){const cs=need==null?[]:[].concat(need);const key=t+'.'+b;const arr=NKB[key]||(NKB[key]=Array.from({length:META?META.books[b][1].length:150},()=>[]));
+    return Promise.allSettled(cs.map(c=>nkChap(t,b,c).then(v=>{arr[c-1]=v}))).then(rs=>{if(cs.length===1&&rs[0].status==='rejected')throw rs[0].reason;return arr})}
+  const k=ck(b);return getJSON(`b/${t}/c${k}.json`).then(a=>a[b-CK[k]])};
 const vid=(b,c,v)=>((b+1)<<16)|(c<<8)|v;
 const unv=id=>[(id>>16)-1,(id>>8)&255,id&255];
 const refStr=(b,c,v,v2)=>`${NAMES[b]} ${c}${v?':'+v:''}${v2?'–'+v2:''}`;
@@ -396,10 +411,10 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-ref]');if(
 async function go(b,c,v=null,study=false){S.b=b;S.c=c;U.last=[b,c];save();show('read');await renderChapter();if(v){selectVerse(v,study);document.querySelector(`.v[data-v="${v}"]`)?.scrollIntoView({block:'start'})}else window.scrollTo(0,0)}
 async function renderChapter(){const {b,c,tr}=S;$('nkjvCh').href=gw(`${NAMES[b]} ${c}`);$('refBtn').textContent=`${NAMES[b]} ${c}`;$('chTitle').textContent=`${NAMES[b]} ${c}`;$('chTr').textContent=TRN[tr];
   $('chText').innerHTML='<p class="loading">Opening the scroll…</p>';
-  try{const bk=await book(tr,b,c);const vs=bk[c-1]||[];
+  try{const bk=await book(tr,b,c);const vs=bk[c-1]||[];const isApi=!!apiT(tr);const cpy=isApi&&NKCOPY[tr]?`<p class="small mute" style="margin-top:16px">${esc(NKCOPY[tr])}</p>`:'';
     const ic=c===1&&STUDY?`<div class="introcard"><b>${esc(NAMES[b])}</b> · ${esc(STUDY.intro[b][2])}<br>${esc(STUDY.intro[b][4])} <button class="ref" data-intro="${b}">More about this book</button></div>`:'';
-    $('chText').innerHTML=ic+'<p>'+''+vs.map((t,i)=>{const id=vid(b,c,i+1),h=U.hl[id];return t?`<span class="v${h?' h'+h:''}${S.sel===i+1?' sel':''}" data-v="${i+1}"><sup>${i+1}</sup>${esc(t)}${U.notes[id]?'<i class="nt" title="Has a note"></i>':''}</span> `:''}).join('')+'</p>'}
-  catch(e){$('chText').innerHTML='<p class="loading">This chapter could not be loaded. Check your connection and try again.</p>'}}
+    $('chText').innerHTML=ic+'<p>'+(isApi&&!vs.length?'This chapter could not be loaded from API.Bible.':'')+vs.map((t,i)=>{const id=vid(b,c,i+1),h=U.hl[id];return t?`<span class="v${h?' h'+h:''}${S.sel===i+1?' sel':''}" data-v="${i+1}"><sup>${i+1}</sup>${esc(t)}${U.notes[id]?'<i class="nt" title="Has a note"></i>':''}</span> `:''}).join('')+'</p>'+cpy}
+  catch(e){$('chText').innerHTML=apiT(tr)?`<p class="loading">${esc(tr)} couldn't be loaded (${esc(e.message)}). It needs internet and a working API.Bible key in Settings (the gear at the top).</p>`:'<p class="loading">This chapter could not be loaded. Check your connection and try again.</p>'}}
 $('chText').addEventListener('click',e=>{const s=e.target.closest('.v');if(s)selectVerse(+s.dataset.v,true)});
 function step(d){let {b,c}=S;c+=d;if(c<1){b=(b+65)%66;c=META.books[b][1].length}else if(c>META.books[b][1].length){b=(b+1)%66;c=1}go(b,c)}
 $('prevCh').onclick=()=>step(-1);$('nextCh').onclick=()=>step(1);
@@ -488,13 +503,13 @@ $('sForm').onsubmit=async e=>{e.preventDefault();const q=$('sQ').value.trim();if
   const sm=q.toUpperCase().match(/^([HG])0*(\d+)$/);if(sm){openLex(sm[1]+sm[2]);return}
   const scope=$('sScope').value,mode=$('sMode').value;
   const books=[...Array(66).keys()].filter(b=>scope==='all'||(scope==='ot'&&b<39)||(scope==='nt'&&b>=39)||(scope==='book'&&b===S.b));
-  SR.t=S.tr;await loadAll(SR.t,books,(d,n)=>$('sStatus').textContent=`Loading ${SR.t}… ${Math.round(d/n*100)}%`);
+  SR.t=apiT(S.tr)?'KJV':S.tr;await loadAll(SR.t,books,(d,n)=>$('sStatus').textContent=`Loading ${SR.t}… ${Math.round(d/n*100)}%`);
   const words=q.toLowerCase().split(/\s+/).filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
   const tests=mode==='phrase'?[new RegExp('\\b'+words.join('\\s+')+'\\b','i')]:words.map(w=>new RegExp('\\b'+w+'\\b','i'));
   SR.rx=new RegExp(mode==='phrase'?'\\b'+words.join('\\s+')+'\\b':'\\b('+words.join('|')+')\\b','gi');
   const hits=[],per={};
   for(const b of books){const k=ck(b),bk=cache[`b/${SR.t}/c${k}.json`][b-CK[k]];bk.forEach((ch,ci)=>ch.forEach((t,vi)=>{if(mode==='any'?tests.some(r=>r.test(t)):tests.every(r=>r.test(t))){hits.push([b,ci+1,vi+1]);per[b]=(per[b]||0)+1}}))}
-  SR.hits=hits;SR.n=0;$('sStatus').textContent=`${hits.length.toLocaleString()} verse${hits.length===1?'':'s'} in the ${TRN[SR.t]}`;
+  SR.hits=hits;SR.n=0;$('sStatus').textContent=`${hits.length.toLocaleString()} verse${hits.length===1?'':'s'} in the ${TRN[SR.t]}${apiT(S.tr)?` (word search uses the KJV; ${esc(S.tr)} is read online)`:''}`;
   const top=Object.entries(per).sort((a,b)=>b[1]-a[1]).slice(0,10),mx=top[0]?.[1]||1;
   $('sDist').innerHTML=top.length>1?'<div class="small mute">Where it appears most</div>'+top.map(([b,n])=>`<div class="r" data-sb="${b}"><span>${NAMES[b]}</span><i style="width:${n/mx*100}%"></i><b>${n}</b></div>`).join(''):'';
   showHits();
@@ -585,6 +600,36 @@ async function openMem(){const L=U.mem;if(!L.length){openDlg(`<div class="row" s
   openDlg(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Memory verses</h2><button data-close>Close</button></div><p class="small mute">Say the verse aloud, then tap Practise to hide more of it.</p>${rows.join('')}`)}
 $('memBtn').onclick=()=>{const id=vid(S.b,S.c,S.sel);toggleMem(id);$('memBtn').textContent=U.mem.includes(id)?'Memorizing ✓':'Memorize'};
 
+
+/* ---------- API.Bible setup (NKJV and other Bibles) ---------- */
+const BUILTIN=['KJV','BSB','ASV','YLT','DARBY','WEBSTER','AKJV','BBE','GENEVA1599','ROTHERHAM'];
+const LIKELY=/\b(NKJV|NIV|NIVUK|ESV|NASB|NASB95|NLT|AMP|AMPC|CSB|HCSB|MSG|NRSV|NRSVUE|RSV|CEB|CEV|GNT|GNB|TLB|NCV|ICB|ERV|NET|LSB|TPT|NIRV|PHILLIPS|CJB|TLV)\b/i;
+let NKALL=null;
+function nkMenu(){const c=nkCfg();Object.keys(TRN).forEach(k=>{if(!BUILTIN.includes(k.toUpperCase()))delete TRN[k]});(c?.list||[]).forEach(x=>TRN[x.a]=x.name);
+  const cur=S.tr;$('trSel').innerHTML=Object.keys(TRN).map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');if(!TRN[cur])S.tr='KJV';$('trSel').value=S.tr;
+  $('nkMsg').textContent=c?(c.list.length?`Connected: ${c.list.map(x=>x.a).join(', ')}. Pick them in the translation list at the top.`:'Connected, but no Bibles chosen yet. Choose them below.'):'Sign up free at api.bible, choose NKJV and up to 2 other Bibles, then paste your key here. It stays on this device.';
+  $('nkSave').textContent=c?'Disconnect':'Save';$('nkKey').classList.toggle('hide',!!c);renderPick()}
+function renderPick(){const c=nkCfg();const P=$('nkPick');if(!c){P.innerHTML='';return}
+  const all=NKALL||c.all||[];if(!all.length){P.innerHTML='<button class="chip" id="nkLoad" style="margin-top:8px">Choose Bibles from my account</button>';return}
+  const on=new Set(c.list.map(x=>x.id));
+  P.innerHTML=`<p class="small mute" style="margin:10px 0 6px">English Bibles on your account (the built-in ones are hidden). Tap to show or hide in the app:</p><div class="chips">${all.map(x=>`<button class="chip" data-nkid="${esc(x.id)}" aria-pressed="${on.has(x.id)}" style="${on.has(x.id)?'background:var(--rib);color:#fff;border-color:var(--rib)':''}">${esc(x.a)} <span style="opacity:.75">&nbsp;${esc(x.name)}</span></button>`).join('')}</div>`}
+async function nkFetchAll(key){const r=await fetch(`${ABASE}/bibles?language=eng`,{headers:{'api-key':key}});
+  if(r.status===401||r.status===403)throw new Error('API.Bible did not accept that key. Check you copied all of it.');if(!r.ok)throw new Error('API.Bible answered with error '+r.status+'.');
+  const j=await r.json();const seen=new Set();const out=[];
+  for(const x of (j.data||[])){let a=String(x.abbreviationLocal||x.abbreviation||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,10);if(!a)continue;if(BUILTIN.includes(a))continue;
+    let a2=a,n=2;while(seen.has(a2))a2=a+(n++);seen.add(a2);out.push({a:a2,id:x.id,name:String(x.nameLocal||x.name||a2)})}
+  out.sort((p,q)=>(LIKELY.test(q.a)-LIKELY.test(p.a))||p.a.localeCompare(q.a));return out}
+$('nkSave').onclick=async()=>{if(nkCfg()){if($('nkSave').dataset.c!=='1'){$('nkSave').dataset.c='1';$('nkSave').textContent='Tap again';setTimeout(()=>{$('nkSave').dataset.c='';nkMenu()},3000);return}
+    $('nkSave').dataset.c='';ls.set('nkjv',null);NKALL=null;try{Object.keys(localStorage).filter(k=>k.startsWith('selah.nkc.')).forEach(k=>localStorage.removeItem(k))}catch(e){}if(apiT(S.tr)||!TRN[S.tr]){S.tr=U.tr='KJV';save()}nkMenu();renderChapter();return}
+  const key=$('nkKey').value.trim();if(!key)return;$('nkMsg').textContent='Checking your key…';
+  try{const all=await nkFetchAll(key);NKALL=all;const pre=all.filter(x=>LIKELY.test(x.a)).slice(0,6);
+    ls.set('nkjv',{key,list:pre,all:all.slice(0,80)});$('nkKey').value='';nkMenu();
+    if(!pre.length)$('nkMsg').textContent='Your key works. Tap the Bibles you want below to add them.'}
+  catch(e){$('nkMsg').textContent=e instanceof TypeError?"Couldn't reach API.Bible. Check your internet. (The online Claude version can't connect to it; use the Android app.)":e.message}};
+$('nkPick').addEventListener('click',async e=>{const c=nkCfg();if(!c)return;
+  if(e.target.closest('#nkLoad')){$('nkMsg').textContent='Loading your Bibles…';try{NKALL=await nkFetchAll(c.key);c.all=NKALL.slice(0,80);ls.set('nkjv',c);nkMenu()}catch(er){$('nkMsg').textContent=er instanceof TypeError?"Couldn't reach API.Bible. Check your internet.":er.message}return}
+  const b=e.target.closest('[data-nkid]');if(!b)return;const all=NKALL||c.all||[];const x=all.find(y=>y.id===b.dataset.nkid);if(!x)return;
+  const i=c.list.findIndex(y=>y.id===x.id);if(i>=0)c.list.splice(i,1);else c.list.push({a:x.a,id:x.id,name:x.name});ls.set('nkjv',c);nkMenu()});
 
 /* ---------- settings ---------- */
 $('setBtn').onclick=()=>$('setDlg').classList.remove('hide');$('setClose').onclick=()=>$('setDlg').classList.add('hide');$('setDlg').addEventListener('click',e=>{if(e.target.id==='setDlg')$('setDlg').classList.add('hide')});
@@ -702,9 +747,9 @@ $('trSel').onchange=()=>{S.tr=U.tr=$('trSel').value;save();renderChapter();if(S.
   B.onclick=async()=>{if(on){t.stop();return}try{const bk=await book(S.tr,S.b,S.c);const lines=[{text:`${NAMES[S.b]} chapter ${S.c}.`,language:'en'}].concat(bk[S.c-1].filter(Boolean).map(x=>({text:x.slice(0,1900)})));B.textContent='■ Stop';await t.speak(lines)}catch(e){B.textContent=e?.code==='not_granted'?'Audio off':'▶ Listen';if(e?.code==='not_granted')B.classList.add('hide')}}})();
 
 function renderAll(){applySettings();S.tr=U.tr&&TRN[U.tr]?U.tr:'KJV';$('trSel').value=S.tr;if(S.view==='read')renderChapter();else if(S.view==='today')renderToday();else if(S.view==='journal')renderJournal()}
-(async()=>{$('trSel').innerHTML=Object.entries(TRN).map(([k,n])=>`<option value="${k}">${k}</option>`).join('');
+(async()=>{(nkCfg()?.list||[]).forEach(x=>TRN[x.a]=x.name);$('trSel').innerHTML=Object.entries(TRN).map(([k,n])=>`<option value="${k}">${k}</option>`).join('');
   S.tr=TRN[U.tr]?U.tr:'KJV';$('trSel').value=S.tr;if(U.last){S.b=U.last[0];S.c=U.last[1]}
-  renderChapter();applySettings();try{META=await getJSON('meta.json');META.books.forEach((bk,b)=>bk[1].forEach((_,c)=>CH.push([b,c+1])))}catch(e){}renderToday();renderHomeSvc()})();
+  nkMenu();renderChapter();applySettings();try{META=await getJSON('meta.json');META.books.forEach((bk,b)=>bk[1].forEach((_,c)=>CH.push([b,c+1])))}catch(e){}renderToday();renderHomeSvc()})();
 }
 </script>
 </body>
