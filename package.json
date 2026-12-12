@@ -2,11 +2,16 @@
   "name": "selah-app",
   "version": "1.0.0",
   "private": true,
-  "scripts": { "build": "echo web files are in www" },
+  "scripts": {
+    "build": "echo web files are in www"
+  },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/cli": "^6.2.0",
-    "@capacitor/core": "^6.2.0"
+    "@capacitor/core": "^6.2.0",
+    "@capacitor-community/text-to-speech": "^5.1.0"
   },
-  "devDependencies": { "@capacitor/assets": "^3.0.5" }
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5"
+  }
 }
