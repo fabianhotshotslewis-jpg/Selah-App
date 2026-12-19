@@ -220,7 +220,7 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 </style>
 <section class="view hide" id="v-svc">
   <div class="svc">
-    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Service notes</h2><button id="svcNew">+ New notes</button></div>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Service notes</h2><span class="row"><button id="svcToSerm" class="chip">Sermon builder</button><button id="svcNew">+ New notes</button></span></div>
     <div class="card svcform" id="svcForm">
       <label>Date<input type="date" id="svcDate"></label>
       <label>Topic<input id="svcTopic" placeholder="e.g. Walking by faith"></label>
@@ -237,6 +237,35 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
       <div class="row" style="justify-content:space-between"><h3 style="margin:0">Saved notes</h3><div class="seg" id="svcWhich"><button data-w="saved" aria-pressed="true">Saved</button><button data-w="arch" aria-pressed="false">Archive</button></div></div>
       <input id="svcFind" placeholder="Find by topic, scripture or words" aria-label="Find service notes" style="margin:10px 0 4px">
       <div class="svclist" id="svcList"></div></div>
+  </div>
+</section>
+
+<style>
+.serm{max-width:820px;margin:0 auto;display:grid;gap:16px}
+.serm textarea.ed{min-height:420px;font:16px/1.6 Literata,serif}
+.srcs a{display:block;padding:6px 0;border-top:1px solid var(--line);text-decoration:none}
+.srcs a b{color:var(--rib)}.srcs a span{color:var(--mute);font-size:13px}
+.warn{border:1px solid var(--line);border-left:4px solid var(--rib);border-radius:12px;padding:10px 12px;background:var(--soft);font-size:15px}
+.ntopic{border-top:1px solid var(--line);padding:10px 0}
+</style>
+<section class="view hide" id="v-sermon">
+  <div class="serm">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Sermon builder</h2><button class="chip" id="smList">Saved sermons</button></div>
+    <div class="card">
+      <form class="sform" id="smForm"><input id="smQ" placeholder="A topic or question, e.g. What does God say about love?" aria-label="Sermon topic"><button>Build</button></form>
+      <p class="small mute" style="margin:8px 0 0">Scriptures come from Nave's Topical Bible, on your phone. The sermon draft comes from Gemini, using only Living Church of God and Tomorrow's World material, and you can edit it.</p>
+    </div>
+    <div class="card hide" id="smScrCard"><h3>Scriptures on this topic</h3><div id="smScr"></div></div>
+    <div class="card hide" id="smDraftCard">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">Sermon draft</h3><div class="seg"><button data-sv="edit" aria-pressed="true">Edit</button><button data-sv="read" aria-pressed="false">Read</button></div></div>
+      <div id="smStatus" class="small mute" style="margin:8px 0"></div>
+      <input id="smTitle" placeholder="Sermon title" style="font-weight:600;margin:6px 0">
+      <textarea class="ed" id="smText" placeholder="Your sermon. Generate a draft above, or write your own."></textarea>
+      <div class="answer hide" id="smRead"></div>
+      <div class="svcbar" style="margin-top:10px"><button id="smSave" class="primary">Save sermon</button><button id="smCopy">Copy</button><button id="smNew">New</button><button id="smDel">Delete</button></div>
+      <div id="smSrc" class="srcs" style="margin-top:12px"></div>
+    </div>
+    <div class="card hide" id="smSaved"><h3>Saved sermons</h3><div class="svclist" id="smSavedList"></div></div>
   </div>
 </section>
 
@@ -353,6 +382,9 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
     <div class="row" style="margin-top:8px"><button id="bkCopy">Copy backup</button><button id="bkShow">Restore from backup</button></div>
     <div id="bkBox" class="hide" style="margin-top:8px"><textarea id="bkIn" rows="4" placeholder="Paste a backup here"></textarea><div class="row" style="margin-top:6px"><button id="bkRestore">Restore</button></div></div>
     <p class="small" id="bkMsg" style="margin:6px 0 0"></p></div>
+  <div class="setrow" style="display:block"><b>Gemini key for sermon drafts</b> <span class="small mute">· from aistudio.google.com, stays on this phone</span>
+    <div class="sform" style="margin-top:8px"><input id="gmKey" type="password" autocomplete="off" placeholder="Paste your Gemini API key"><button id="gmSave">Save</button></div>
+    <p class="small" id="gmMsg" style="margin:6px 0 0"></p></div>
   <div class="setrow" style="display:block"><b>NKJV &amp; other Bibles</b> <span class="small mute">· read online through your free API.Bible key</span>
     <div class="sform" style="margin-top:8px"><input id="nkKey" type="password" autocomplete="off" placeholder="Paste your API.Bible key"><button id="nkSave">Save</button></div>
     <p class="small" id="nkMsg" style="margin:6px 0 0"></p><div id="nkPick"></div></div>
@@ -432,7 +464,7 @@ const vid=(b,c,v)=>((b+1)<<16)|(c<<8)|v;
 const unv=id=>[(id>>16)-1,(id>>8)&255,id&255];
 const refStr=(b,c,v,v2)=>`${NAMES[b]} ${c}${v?':'+v:''}${v2?'–'+v2:''}`;
 const ls={get(k,d){try{const s=localStorage.getItem('selah.'+k);return s?JSON.parse(s):d}catch(e){return d}},set(k,v){try{localStorage.setItem('selah.'+k,JSON.stringify(v))}catch(e){}}};
-let U=Object.assign({hl:{},notes:{},bm:[],pr:[],svc:[],mem:[],fs:1,theme:'auto',plan:null,last:null,tr:'KJV'},ls.get('user',{}));
+let U=Object.assign({hl:{},notes:{},bm:[],pr:[],svc:[],mem:[],sermons:[],fs:1,theme:'auto',plan:null,last:null,tr:'KJV'},ls.get('user',{}));
 
 /* ---------- persistence: per-person db doc, localStorage fallback ---------- */
 let dbRef=null,saveT=null,saving=false,dirty=false;
@@ -611,11 +643,12 @@ const TOOLS=[['history','Bible History','From Abraham and the Exodus to Jesus an
 ['svc','Service notes','Date, topic, scriptures, notes','<rect x="4.5" y="3" width="13" height="18" rx="2"/><path d="M8 8h6M8 12h6M8 16h3"/>'],
 ['mem','Memory verses','Learn scripture by heart','<path d="M9.5 3.5a3.5 3.5 0 0 0-3.4 4.3A3.5 3.5 0 0 0 5 14.5a3.5 3.5 0 0 0 4.5 5.5V3.5z"/><path d="M14.5 3.5a3.5 3.5 0 0 1 3.4 4.3 3.5 3.5 0 0 1 1.1 6.7 3.5 3.5 0 0 1-4.5 5.5V3.5z"/>'],
 ['journal','Prayer list','Requests and answers','<path d="M12 21s-7.5-4.4-7.5-10A4.5 4.5 0 0 1 12 8a4.5 4.5 0 0 1 7.5 3c0 5.6-7.5 10-7.5 10z"/>'],
+['sermon','Sermon builder','Scriptures and an editable draft from LCG material','<path d="M12 3v12"/><rect x="9" y="3" width="6" height="9" rx="3"/><path d="M6 10a6 6 0 0 0 12 0M12 16v4M8 21h8"/>'],
 ['ask','Ask a question','Answers with scriptures','<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.2M12 14.5v.1"/>'],
 ['tw','LCG Outreach Ministry','Videos, booklets, sermons','<rect x="3" y="5" width="18" height="13" rx="3"/><path d="m10.5 9 4 2.5-4 2.5z"/>']];
 $('tools').innerHTML=TOOLS.map(([k,t,d,ic])=>`<button class="tool" data-tool="${k}">${SV_ICON(ic)}<b>${t}</b><span>${d}</span></button>`).join('');
 $('tools').addEventListener('click',e=>{const t=e.target.closest('[data-tool]');if(!t)return;const k=t.dataset.tool;
-  if(k==='history')openHistory();else if(k==='nave')openNave();else if(k==='books')openBooks();else if(k==='topics')openTopics();else if(k==='mem')openMem();else if(k==='ask'){$('askQ').scrollIntoView({block:'center'});$('askQ').focus()}else show(k)});
+  if(k==='history')openHistory();else if(k==='nave')openNave();else if(k==='books')openBooks();else if(k==='topics')openTopics();else if(k==='mem')openMem();else if(k==='sermon'){show('sermon');renderSermonList()}else if(k==='ask'){$('askQ').scrollIntoView({block:'center'});$('askQ').focus()}else show(k)});
 $('hGo').onsubmit=e=>{e.preventDefault();const q=$('hQ').value.trim();if(!q)return;const r=parseRef(q);if(r){go(r.b,r.c,r.v,!!r.v);return}show('search');$('sQ').value=q;$('sForm').requestSubmit()};
 function renderHomeSvc(){const L=(U.svc||[]).filter(n=>!n.arch).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.ts-a.ts).slice(0,3);$('hSvc').innerHTML=L.length?L.map(n=>`<div class="it"><div><b>${esc(n.topic||'Untitled')}</b><span class="small mute">${esc(new Date(n.date+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))}</span></div><button class="chip" data-hsvc="${esc(n.id)}">Open</button></div>`).join(''):'<p class="small mute">Notes you take in service appear here.</p>'}
 $('hSvc').addEventListener('click',e=>{const o=e.target.closest('[data-hsvc]');if(!o)return;const n=U.svc.find(x=>x.id===o.dataset.hsvc);if(n){show('svc');svcOpen(n);renderSvcList()}});
@@ -755,8 +788,79 @@ $('nkPick').addEventListener('click',async e=>{const c=nkCfg();if(!c)return;
   const i=c.list.findIndex(y=>y.id===x.id);if(i>=0)c.list.splice(i,1);else c.list.push({a:x.a,id:x.id,name:x.name});ls.set('nkjv',c);nkMenu()});
 
 
+
+/* ---------- sermon builder ---------- */
+const LCGDOM=['lcg.org','tomorrowsworld.org','twbiblecourse.org','lcgeducation.org','livingyouth.org','tomorrowsworld.ca','tomorrowsworld.org.uk','mundomanana.org','lcgtv.org'];
+const isLCG=d=>LCGDOM.some(x=>d===x||d.endsWith('.'+x));
+const STOP=new Set('what does do did say says about the a an of to in on for and or is are be bible god gods god\'s lord teach teaches teaching scripture scriptures verses verse on how why who when where me my we our us you your should can will would with from by it its this that'.split(' '));
+let SM=null,smView='edit';
+function gmCfg(){return ls.get('gemkey','')}
+function gmMenu(){const k=gmCfg();$('gmMsg').textContent=k?'Saved. Sermon drafts are switched on.':'Get a free key at aistudio.google.com (Get API key), then paste it here.';$('gmSave').textContent=k?'Remove':'Save';$('gmKey').classList.toggle('hide',!!k)}
+$('gmSave').onclick=()=>{if(gmCfg()){ls.set('gemkey','');gmMenu();return}const k=$('gmKey').value.trim();if(!k)return;ls.set('gemkey',k);$('gmKey').value='';gmMenu()};
+function smKeywords(q){return q.toLowerCase().replace(/[^a-z' -]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)).map(w=>w.replace(/'s$/,''))}
+async function smScriptures(q){const N=await needNave();closeDlg();const kws=smKeywords(q);if(!kws.length){$('smScr').innerHTML='<p class="mute">Type a topic word, such as love, faith or the Sabbath.</p>';return}
+  const sc=[];N.forEach(([n,lines],i)=>{const name=n.toLowerCase();let s0=0;for(const k of kws){const stem=k.replace(/(ing|ed|es|s)$/,'');if(name===k||name===stem)s0+=10;else if(new RegExp('\\b('+k+'|'+stem+')\\b').test(name))s0+=6;else if(new RegExp('\\b'+stem).test(name))s0+=2}if(s0)sc.push([s0,i])});
+  sc.sort((a,b)=>b[0]-a[0]||N[a[1]][0].length-N[b[1]][0].length);const best=sc.length?sc[0][0]:0;const top=sc.filter(x=>best<10||x[0]>=5).slice(0,6);
+  if(!top.length){$('smScr').innerHTML='<p class="mute">No Topical Bible entry matches those words. Try a simpler word, such as love, faith or prayer.</p>';return}
+  $('smScr').innerHTML=top.map(([,i])=>{const [n,lines]=N[i];const groups=lines.filter(l=>l[2]&&l[2].length).slice(0,4);const total=lines.reduce((a,l)=>a+l[2].length,0);
+    return`<div class="ntopic"><b>${esc(tcase(n))}</b> <span class="small mute">· ${total} references</span>${groups.map(l=>`<div style="margin:6px 0 0">${l[1]?`<div class="small mute">${esc(sc2(l[1]))}</div>`:''}<div class="refs" style="display:flex;flex-wrap:wrap;gap:2px 10px">${l[2].slice(0,12).map(x=>{const r=rr(x);return`<button class="ref" data-ref="${r.b}.${r.c}.${r.v}">${esc(rngStr(r))}</button>`}).join('')}${l[2].length>12?`<span class="small mute">+${l[2].length-12} more</span>`:''}</div></div>`).join('')}<button class="chip" data-nv="${i}" style="margin-top:8px">Open full topic</button></div>`}).join('')}
+const sc2=h=>typeof sc==='function'?sc(h):h;
+const GM_MODELS=['gemini-flash-latest','gemini-3.7-flash','gemini-3.5-flash','gemini-2.5-flash'];
+async function gemini(prompt,sys){const key=gmCfg();let last='';
+  for(const m of (ls.get('gmmodel','')?[ls.get('gmmodel','')]:[]).concat(GM_MODELS)){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({system_instruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:prompt}]}],tools:[{google_search:{}}],generationConfig:{temperature:0.6}})});
+    if(r.status===404){last='model '+m+' not found';continue}
+    if(r.status===400||r.status===401||r.status===403){const t=await r.text();throw new Error(/API key|API_KEY|permission/i.test(t)?'Gemini did not accept the key in Settings.':'Gemini refused the request ('+r.status+').')}
+    if(r.status===429)throw new Error('Gemini says you have reached your limit for now. Wait a while and try again.');
+    if(!r.ok)throw new Error('Gemini error '+r.status);
+    ls.set('gmmodel',m);const j=await r.json();const c=(j.candidates||[])[0]||{};
+    return{text:(c.content?.parts||[]).map(p=>p.text||'').join(''),chunks:(c.groundingMetadata?.groundingChunks||[]).map(x=>x.web).filter(Boolean),queries:c.groundingMetadata?.webSearchQueries||[]}}
+  throw new Error('No Gemini model available ('+last+').')}
+const SM_SYS=`You help a member of the Living Church of God prepare a sermon or Bible study.
+Use ONLY material published by the Living Church of God and its Tomorrow's World ministry: lcg.org, tomorrowsworld.org (articles, booklets, magazine, commentaries, telecast transcripts), twbiblecourse.org, and the church's YouTube channels (Tomorrow's World, Tomorrow's World Canada, LCG TV).
+Every search you run must be restricted to those sites, for example: love site:tomorrowsworld.org OR site:lcg.org
+Do not use material from other churches, general commentaries, encyclopedias or other websites. If you cannot find Living Church of God material on the topic, reply only with: NO_LCG_MATERIAL
+Build every point on scripture and cite verses as Book chapter:verse (e.g. 1 John 4:8).
+Write in your own words. Do not copy passages; quote at most one short phrase from any church publication and name it.
+Format exactly:
+Title: <sermon title>
+## Introduction
+## <Point 1 heading>
+## <Point 2 heading>
+## <Point 3 heading> (3 to 5 points; each with its key scriptures)
+## Conclusion
+## Sources
+- <publication or article title> (<site>)`;
+async function smGenerate(q){$('smDraftCard').classList.remove('hide');const st=$('smStatus');
+  if(!gmCfg()){st.innerHTML='To get a sermon draft, add your free Gemini key in <b>Settings</b> (the gear button at the top). The scriptures above work without it.';return}
+  st.textContent='Searching Living Church of God material and drafting… this can take up to a minute.';$('smGo')&&($('smGo').disabled=true);
+  try{const r=await gemini(`Topic or question for the sermon: ${q}`,SM_SYS);
+    const doms=r.chunks.map(c=>String(c.title||'').toLowerCase().replace(/^www\./,''));const lcg=r.chunks.filter((c,i)=>isLCG(doms[i]));const yt=r.chunks.filter((c,i)=>/youtube\.com|youtu\.be/.test(doms[i]));const other=r.chunks.filter((c,i)=>!isLCG(doms[i])&&!/youtube\.com|youtu\.be/.test(doms[i]));
+    if(/NO_LCG_MATERIAL/.test(r.text)||!lcg.length){st.innerHTML=`<div class="warn">No Living Church of God or Tomorrow's World material was found for “${esc(q)}”, so no draft was written. Try wording the topic differently, or use the scriptures above.${other.length?` (Gemini only found: ${esc([...new Set(other.map(c=>c.title))].join(', '))}.)`:''}</div>`;return}
+    let t=r.text.replace(/\r/g,'').trim();let title='';const m=t.match(/^Title:\s*(.+)$/m);if(m){title=m[1].trim();t=t.replace(m[0],'').trim()}
+    SM={id:Date.now().toString(36),topic:q,title:title||q,text:t,src:[...lcg,...yt].map(c=>({t:c.title,u:c.uri})),other:[...new Set(other.map(c=>c.title))],at:Date.now()};
+    smFill();st.innerHTML=other.length?`<div class="warn">Draft written from ${lcg.length} church source${lcg.length===1?'':'s'}, but Gemini also looked at: ${esc(SM.other.join(', '))}. Check those parts against church material before using them.</div>`:`Draft written from ${lcg.length} Living Church of God source${lcg.length===1?'':'s'}. Edit it as you like, then tap Save.`}
+  catch(e){st.innerHTML=`<div class="warn">${esc(e instanceof TypeError?"Couldn't reach Gemini. Check your internet. (Sermon drafts work in the Android app.)":e.message)}</div>`}}
+function smFill(){$('smTitle').value=SM.title||'';$('smText').value=SM.text||'';smRenderSrc();smSetView('edit')}
+function smRenderSrc(){const S0=SM&&SM.src||[];$('smSrc').innerHTML=S0.length?`<h4 style="margin:4px 0">Sources (Living Church of God)</h4>`+S0.map(x=>`<a href="${/^https:\/\//.test(x.u)?esc(x.u):'#'}" target="_blank" rel="noopener"><b>${esc(x.t)}</b> <span>open →</span></a>`).join('')+'<p class="small mute">Links open the church material Gemini used.</p>':''}
+function smSetView(v){smView=v;document.querySelectorAll('[data-sv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sv===v));$('smText').classList.toggle('hide',v!=='edit');$('smTitle').classList.toggle('hide',v!=='edit');$('smRead').classList.toggle('hide',v==='edit');
+  if(v==='read')$('smRead').innerHTML=`<h3 style="font-family:Literata,serif">${esc($('smTitle').value)}</h3>`+md($('smText').value.replace(/^(#{1,4} .*)$/gm,'\n$1\n').replace(/\n{3,}/g,'\n\n'))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(b)smSetView(b.dataset.sv)});
+$('smForm').onsubmit=e=>{e.preventDefault();const q=$('smQ').value.trim();if(!q)return;$('smScrCard').classList.remove('hide');$('smScr').innerHTML='<p class="loading">Finding scriptures…</p>';smScriptures(q);smGenerate(q)};
+function smSyncFromEditor(){if(!SM)SM={id:Date.now().toString(36),topic:$('smQ').value.trim(),src:[],other:[],at:Date.now()};SM.title=$('smTitle').value.trim()||SM.topic||'Untitled sermon';SM.text=$('smText').value}
+$('smSave').onclick=()=>{smSyncFromEditor();if(!Array.isArray(U.sermons))U.sermons=[];const i=U.sermons.findIndex(x=>x.id===SM.id);SM.at=Date.now();if(i<0)U.sermons.unshift(SM);else U.sermons[i]=SM;save();$('smSave').textContent='Saved ✓';setTimeout(()=>$('smSave').textContent='Save sermon',1500);renderSermonList()};
+$('smCopy').onclick=async()=>{smSyncFromEditor();const src=(SM.src||[]).map(x=>`- ${x.t}: ${x.u}`).join('\n');const txt=`${SM.title}\n\n${SM.text}${src?'\n\nSources\n'+src:''}`;try{await navigator.clipboard.writeText(txt);$('smCopy').textContent='Copied'}catch(e){$('smCopy').textContent='Copy blocked'}setTimeout(()=>$('smCopy').textContent='Copy',1500)};
+$('smNew').onclick=()=>{SM=null;$('smTitle').value='';$('smText').value='';$('smSrc').innerHTML='';$('smStatus').textContent='';$('smDraftCard').classList.remove('hide');smSetView('edit');$('smTitle').focus()};
+$('smDel').onclick=()=>{const b=$('smDel');if(!SM)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.c='';b.textContent='Delete'},3000);return}U.sermons=(U.sermons||[]).filter(x=>x.id!==SM.id);save();b.dataset.c='';b.textContent='Delete';$('smNew').click();renderSermonList()};
+function renderSermonList(){const L=U.sermons||[];$('smSaved').classList.toggle('hide',!L.length);$('smSavedList').innerHTML=L.map(x=>`<div class="it"><div><b>${esc(x.title)}</b><span class="small mute">${esc(new Date(x.at).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))} · ${esc(x.topic||'')}</span></div><button class="chip" data-smopen="${esc(x.id)}">Open</button></div>`).join('')}
+$('smSavedList').addEventListener('click',e=>{const o=e.target.closest('[data-smopen]');if(!o)return;const x=(U.sermons||[]).find(y=>y.id===o.dataset.smopen);if(x){SM=JSON.parse(JSON.stringify(x));$('smDraftCard').classList.remove('hide');$('smStatus').textContent='';smFill();window.scrollTo(0,0)}});
+$('smList').onclick=()=>{renderSermonList();$('smSaved').classList.remove('hide');$('smSaved').scrollIntoView({block:'start'})};
+$('svcToSerm').onclick=()=>{show('sermon');renderSermonList()};
+gmMenu();
+
 /* ---------- backup / restore ---------- */
-const BK_KEYS=['hl','notes','bm','pr','svc','mem','plan','last','tr','fs','theme'];
+const BK_KEYS=['hl','notes','bm','pr','svc','mem','plan','last','tr','fs','theme','sermons'];
 $('bkCopy').onclick=async()=>{const d={app:'LCG Study Bible',v:1,at:new Date().toISOString()};BK_KEYS.forEach(k=>d[k]=U[k]);const txt='LCGSB1:'+btoa(unescape(encodeURIComponent(JSON.stringify(d))));
   try{await navigator.clipboard.writeText(txt);$('bkMsg').textContent=`Backup copied (${(U.svc||[]).length} service notes, ${(U.pr||[]).length} prayers). Paste it somewhere safe, such as WhatsApp to yourself, Notes or email.`}
   catch(e){$('bkBox').classList.remove('hide');$('bkIn').value=txt;$('bkIn').select();$('bkMsg').textContent='Copy blocked: the backup is in the box above. Select all and copy it.'}};
@@ -899,7 +1003,7 @@ $('twForm').onsubmit=e=>{e.preventDefault();$('twGo').click()};
 const twCard=([t,d,u])=>`<a href="${u.startsWith('http')?u:TWU+u}" target="_blank" rel="noopener"><b>${esc(t)}</b><span>${esc(d)}</span></a>`;
 
 /* ---------- views & listen ---------- */
-function show(v){S.view=v;['read','today','svc','search','journal','tw'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+function show(v){S.view=v;['read','today','svc','search','journal','tw','sermon'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
   if(v!=='read')closeStudy();if(v==='today'){renderToday();renderHomeSvc()}if(v==='journal')renderJournal();if(v==='svc')renderSvc();window.scrollTo(0,0)}
 $('tabs').addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(t)show(t.dataset.v)});
 $('trSel').onchange=()=>{S.tr=U.tr=$('trSel').value;save();renderChapter();if(S.sel)selectVerse(S.sel,true)};
