@@ -120,6 +120,8 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 .era h4{margin:16px 0 4px;font-size:16px}.era p{margin:0 0 8px;line-height:1.65}
 .era .lead{font-size:17px;line-height:1.6;margin:10px 0 4px}
 .olist2{margin:6px 0 10px;padding-left:1.1em}.olist2 li{margin:3px 0}
+.arch{border:1px solid var(--line);border-left:4px solid var(--gilt);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--soft)}.arch p{margin:4px 0 4px;font-size:15px}
+.ntl{border-top:1px solid var(--line);padding:10px 0}.ntl.d1{padding-left:16px}.ntl h5{margin:0 0 6px;font-size:15px}.ntl .refs{display:flex;flex-wrap:wrap;gap:4px 10px}.ntl .refs .ref{font-size:14px}
 .navrow{display:flex;justify-content:space-between;gap:8px;margin-top:18px}.navrow button{flex:1;min-width:0;font-size:14px}
 .mem .tx{font:17px/1.6 Literata,serif;margin:6px 0}
 .votd{background:var(--rib);color:#fff;border-radius:18px;padding:clamp(22px,4vw,40px);position:relative;overflow:hidden}
@@ -326,7 +328,7 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
     <div id="noteBox" class="hide" style="margin-top:8px"><textarea id="noteIn" rows="3" placeholder="Your note on this verse"></textarea><div class="row" style="margin-top:6px"><button id="noteSave">Save note</button><span class="small mute" id="noteMsg"></span></div></div>
   </div>
   <div class="stabs" role="tablist" id="stTabs">
-    <button role="tab" data-t="xref" aria-selected="true">Cross refs</button><button role="tab" data-t="orig" aria-selected="false">Hebrew/Greek</button><button role="tab" data-t="cmp" aria-selected="false">Translations</button><button role="tab" data-t="exp" aria-selected="false">Explain</button><button role="tab" data-t="tw" aria-selected="false">Tomorrow's World</button>
+    <button role="tab" data-t="xref" aria-selected="true">Cross refs</button><button role="tab" data-t="chain" aria-selected="false">Topics</button><button role="tab" data-t="orig" aria-selected="false">Hebrew/Greek</button><button role="tab" data-t="cmp" aria-selected="false">Translations</button><button role="tab" data-t="exp" aria-selected="false">Explain</button><button role="tab" data-t="tw" aria-selected="false">Tomorrow's World</button>
   </div>
   <div class="sb" id="stBody"></div>
 </aside>
@@ -501,6 +503,7 @@ async function renderStab(){document.querySelectorAll('#stTabs [data-t]').forEac
     const items=await Promise.all(list.map(async r=>{const [a,z]=Array.isArray(r)?r:[r,0];const [b1,c1,v1]=unv(a);const bk=await book(S.tr,b1,c1);let t=bk[c1-1]?.[v1-1]||'',v2=0;
       if(z){const [,c2,vz]=unv(z);if(c2===c1){v2=vz;t=bk[c1-1].slice(v1-1,vz).join(' ')}}return`<div class="xr"><button class="ref" data-ref="${b1}.${c1}.${v1}">${refStr(b1,c1,v1,v2)}</button><div>${esc(t.length>420?t.slice(0,420)+'…':t)}</div></div>`}));
     if(live())B.innerHTML=`<p class="small mute">Ranked by how many readers linked them (OpenBible.info).</p>${items.join('')}`}
+  else if(S.stab==='chain'){await renderChains(B,b,c,v,live)}
   else if(S.stab==='orig'){const o=await getJSON(`o/${b}.json`);const ws=o[c]?.[v]||[];if(!live())return;
     B.innerHTML=`<p class="small mute">${b<39?'Hebrew (Leningrad Codex)':'Greek New Testament'} word by word. Tap a word for its Strong's entry and every place it appears.</p><div class="words" ${b<39?'dir="rtl"':''}>${ws.map(w=>`<button class="w" ${w[3]?`data-lex="${w[3]}"`:''} dir="ltr"><span class="o" ${b<39?'dir="rtl"':''}>${esc(w[0])}</span><span class="x">${esc(w[1])}</span><span class="g">${esc(w[2])}</span><span class="s">${esc(w[3])}${w[4]?' · '+esc(w[4]):''}</span></button>`).join('')}</div>`}
   else if(S.stab==='cmp'){const r=refStr(b,c,v);const rows=await Promise.all(Object.keys(TRN).map(async t=>{try{const bk=await book(t,b,c);return`<div class="cmp"><b>${t} · ${TRN[t]}</b><div>${esc(bk[c-1]?.[v-1]||'—')}</div></div>`}catch(e){return''}}));if(!live())return;
@@ -601,8 +604,9 @@ async function renderToday(){if(!META)return;const now=new Date();const hr=now.g
 /* ---------- home tools ---------- */
 const SV_ICON=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const TOOLS=[['history','Bible History','From Abraham and the Exodus to Jesus and the early Church','<path d="M4 21h16M5 21V10M19 21V10M9 21V10M15 21V10"/><path d="M3 10h18L12 3z"/>'],
+['nave','Topical Bible','Every scripture on 5,000+ topics (Nave\'s)','<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/><circle cx="5" cy="20" r="1.5"/>'],
 ['books','Books of the Bible','Introductions and history of all 66 books','<path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="m16 5 3.8-1 2.2 15.5-3.8 1z"/>'],
-['topics','Topical index','Key verses on 26 subjects','<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="m20.5 18.5 1.5 1.5"/>'],
+['topics','Key verses','Selected verses on 26 subjects','<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="m20.5 18.5 1.5 1.5"/>'],
 ['search','Concordance','Words and Strong\'s numbers','<circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5-5"/>'],
 ['svc','Service notes','Date, topic, scriptures, notes','<rect x="4.5" y="3" width="13" height="18" rx="2"/><path d="M8 8h6M8 12h6M8 16h3"/>'],
 ['mem','Memory verses','Learn scripture by heart','<path d="M9.5 3.5a3.5 3.5 0 0 0-3.4 4.3A3.5 3.5 0 0 0 5 14.5a3.5 3.5 0 0 0 4.5 5.5V3.5z"/><path d="M14.5 3.5a3.5 3.5 0 0 1 3.4 4.3 3.5 3.5 0 0 1 1.1 6.7 3.5 3.5 0 0 1-4.5 5.5V3.5z"/>'],
@@ -611,7 +615,7 @@ const TOOLS=[['history','Bible History','From Abraham and the Exodus to Jesus an
 ['tw','LCG Outreach Ministry','Videos, booklets, sermons','<rect x="3" y="5" width="18" height="13" rx="3"/><path d="m10.5 9 4 2.5-4 2.5z"/>']];
 $('tools').innerHTML=TOOLS.map(([k,t,d,ic])=>`<button class="tool" data-tool="${k}">${SV_ICON(ic)}<b>${t}</b><span>${d}</span></button>`).join('');
 $('tools').addEventListener('click',e=>{const t=e.target.closest('[data-tool]');if(!t)return;const k=t.dataset.tool;
-  if(k==='history')openHistory();else if(k==='books')openBooks();else if(k==='topics')openTopics();else if(k==='mem')openMem();else if(k==='ask'){$('askQ').scrollIntoView({block:'center'});$('askQ').focus()}else show(k)});
+  if(k==='history')openHistory();else if(k==='nave')openNave();else if(k==='books')openBooks();else if(k==='topics')openTopics();else if(k==='mem')openMem();else if(k==='ask'){$('askQ').scrollIntoView({block:'center'});$('askQ').focus()}else show(k)});
 $('hGo').onsubmit=e=>{e.preventDefault();const q=$('hQ').value.trim();if(!q)return;const r=parseRef(q);if(r){go(r.b,r.c,r.v,!!r.v);return}show('search');$('sQ').value=q;$('sForm').requestSubmit()};
 function renderHomeSvc(){const L=(U.svc||[]).filter(n=>!n.arch).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.ts-a.ts).slice(0,3);$('hSvc').innerHTML=L.length?L.map(n=>`<div class="it"><div><b>${esc(n.topic||'Untitled')}</b><span class="small mute">${esc(new Date(n.date+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))}</span></div><button class="chip" data-hsvc="${esc(n.id)}">Open</button></div>`).join(''):'<p class="small mute">Notes you take in service appear here.</p>'}
 $('hSvc').addEventListener('click',e=>{const o=e.target.closest('[data-hsvc]');if(!o)return;const n=U.svc.find(x=>x.id===o.dataset.hsvc);if(n){show('svc');svcOpen(n);renderSvcList()}});
@@ -657,12 +661,56 @@ async function openEra(id){const S2=await needStudy();const i=S2.history.findInd
   openDlg(`<div class="era"><div class="row" style="justify-content:space-between"><button class="chip" data-hist="1">← Timeline</button><button data-close>Close</button></div>
   <div class="dt" style="margin-top:12px">${esc(e.d)}</div><h2>${esc(e.t)}</h2><p class="lead">${esc(e.s)}</p>
   ${e.x.map(([h,t])=>`<h4>${esc(h)}</h4><p>${esc(t)}</p>`).join('')}
+  ${(e.a&&e.a.length)?`<h4>Archaeology &amp; evidence</h4><p class="small mute">Finds that scholars and archaeologists have linked to this period. Tap Read more for each one.</p>${e.a.map(([n,f,t,q,db])=>`<div class="arch"><div class="row" style="justify-content:space-between;gap:6px"><b>${esc(n)}</b>${db?'<span class="arch-tag" style="margin:0">debated</span>':''}</div>${f?`<div class="small mute">${esc(f)}</div>`:''}<p>${esc(t)}</p><a href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}" target="_blank" rel="noopener" class="small">Read more →</a></div>`).join('')}`:''}
   <h4>Key people</h4><div class="chips">${e.p.map(n=>`<span class="chip" style="display:inline-flex;align-items:center;cursor:default">${esc(n)}</span>`).join('')}</div>
   <h4>Books from this period</h4><div class="chips">${e.b.map(b=>`<button class="chip" data-intro="${b}">${esc(NAMES[b])}</button>`).join('')}</div>
   <h4>Key scriptures <span class="small mute">(${esc(S.tr)})</span></h4>${vt.join('')}
   <div class="navrow">${pv?`<button data-era="${pv.id}">← ${esc(pv.t)}</button>`:'<span></span>'}${nx?`<button data-era="${nx.id}">${esc(nx.t)} →</button>`:'<span></span>'}</div></div>`);
   $('dlgBox').scrollTop=0}
 $('dlgBox').addEventListener('click',e=>{const x=e.target.closest('[data-era],[data-hist]');if(!x)return;if(x.dataset.era)openEra(x.dataset.era);else openHistory()});
+
+
+/* ---------- Nave's Topical Bible + chains ---------- */
+let NAVE=null,NAVIDX=null;
+async function needNave(){if(!NAVE){openDlg('<p class="loading">Loading the Topical Bible…</p>');NAVE=await getJSON('nave.json')}return NAVE}
+const rr=x=>{const [s0,e0]=Array.isArray(x)?x:[x,x];const [b,c,v]=unv(s0),[b2,c2,v2]=unv(e0);return{b,c,v,c2,v2}};
+const tcase=t=>t.toLowerCase().replace(/(^|[\s(-])\w/g,m=>m.toUpperCase()).replace(/ (Of|And|The|In|On|To|For|By|With|A|An|At|From)(?= )/g,m=>m.toLowerCase());
+const sc=h=>h&&h===h.toUpperCase()&&/[A-Z]{3}/.test(h)?h.charAt(0)+h.slice(1).toLowerCase().replace(/\b(god|christ|jesus|holy spirit|israel|lord)\b/g,w=>w.replace(/\b\w/g,x=>x.toUpperCase())):h;
+async function openNave(q){const N=await needNave();q=q||'';
+  openDlg(`<div class="era"><div class="row" style="justify-content:space-between"><h2>Topical Bible</h2><button data-close>Close</button></div>
+  <p class="small mute">Nave's Topical Bible (1896): every scripture on more than 5,000 subjects, people and places. When you study a verse, the <b>Topics</b> tab follows the chain to the next verse on the same subject.</p>
+  <input id="nvQ" placeholder="Find a topic, e.g. Faith, Sabbath, Abraham" value="${esc(q)}" style="margin:6px 0 8px"><div class="chips" id="nvAZ" style="margin-bottom:8px">${'ABCDEFGHIJKLMNOPQRSTUVWYZ'.split('').map(l=>`<button class="chip" data-nvl="${l}" style="min-width:36px;padding:0 8px">${l}</button>`).join('')}</div><div id="nvList"></div></div>`);
+  const draw=()=>{const v=$('nvQ').value.trim().toUpperCase();let L=N.map((t,i)=>[t[0],i]);
+    if(v.length===1&&/[A-Z]/.test(v))L=L.filter(([n])=>n.startsWith(v));else if(v)L=L.filter(([n])=>n.includes(v)).sort((a,b)=>(b[0].startsWith(v)-a[0].startsWith(v))||a[0].localeCompare(b[0]));
+    $('nvList').innerHTML=L.length?L.slice(0,150).map(([n,i])=>{const cnt=N[i][1].reduce((a,l)=>a+l[2].length,0);return`<button class="tlx" data-nv="${i}" style="padding:10px 0"><b style="font-size:16px">${esc(tcase(n))}</b><span class="sm">${cnt} reference${cnt===1?'':'s'}</span></button>`}).join('')+(L.length>150?`<p class="small mute">${L.length-150} more. Type more letters to narrow it down.</p>`:''):'<p class="mute">No topic by that name.</p>'};
+  $('nvQ').oninput=draw;draw();if(!q)$('nvQ').focus()}
+async function openNaveTopic(i,hl){const N=await needNave();const [name,lines]=N[i];
+  openDlg(`<div class="era"><div class="row" style="justify-content:space-between"><button class="chip" data-nvback="1">← Topics</button><button data-close>Close</button></div>
+  <h2 style="margin-top:10px">${esc(tcase(name))}</h2><p class="small mute">Nave's Topical Bible · tap a reference to read it, or Show verses to read a whole group.</p>
+  ${lines.map((l,j)=>{if(l[3])return`<div class="ntl d${l[0]}">See <button class="ref" data-nvsee="${esc(l[3])}">${esc(tcase(l[3]))}</button></div>`;
+    return`<div class="ntl d${l[0]}" id="nl${j}" ${hl===j?'style="background:color-mix(in srgb,var(--gilt) 18%,transparent)"':''}>${l[1]?`<h5>${esc(sc(l[1]))}</h5>`:''}${l[2].length?`<div class="refs">${l[2].map(x=>{const r=rr(x);return`<button class="ref" data-ref="${r.b}.${r.c}.${r.v}">${esc(rngStr(r))}</button>`}).join('')}</div><button class="chip" data-nvshow="${i}.${j}" style="margin-top:6px">Show verses (${l[2].length})</button><div class="nvv"></div>`:''}</div>`}).join('')}</div>`);
+  $('dlgBox').scrollTop=0;if(hl!=null){const el=$('nl'+hl);if(el)el.scrollIntoView({block:'center'})}}
+async function nvShow(btn){const [i,j]=btn.dataset.nvshow.split('.').map(Number);const refs=NAVE[i][1][j][2];const box=btn.nextElementSibling;
+  if(box.dataset.on){box.innerHTML='';box.dataset.on='';btn.textContent=`Show verses (${refs.length})`;return}
+  box.dataset.on='1';btn.textContent='Loading…';const n=Math.min(refs.length,60);
+  const html=await Promise.all(refs.slice(0,n).map(async x=>{const r=rr(x);let t=[];try{t=await rngText(r)}catch(e){}const txt=t.map(y=>y[2]).join(' ');return`<div class="xr"><button class="ref" data-ref="${r.b}.${r.c}.${r.v}">${esc(rngStr(r))}</button><div>${esc(txt.length>600?txt.slice(0,600)+'…':txt)}</div></div>`}));
+  box.innerHTML=html.join('')+(refs.length>n?`<p class="small mute">Showing the first ${n} of ${refs.length}. Tap any reference above to read the rest.</p>`:'');btn.textContent='Hide verses'}
+async function naveIndex(){if(NAVIDX)return NAVIDX;const N=await needNave();const M=new Map();
+  N.forEach(([n,lines],i)=>lines.forEach((l,j)=>l[2].forEach((x,k)=>{const r=rr(x);if(r.c===r.c2){for(let v=r.v;v<=Math.min(r.v2,r.v+40);v++){const id=vid(r.b,r.c,v);let a=M.get(id);if(!a)M.set(id,a=[]);a.push([i,j,k])}}else{const id=vid(r.b,r.c,r.v);let a=M.get(id);if(!a)M.set(id,a=[]);a.push([i,j,k])}})));
+  return NAVIDX=M}
+async function renderChains(B,b,c,v,live){B.innerHTML='<p class="loading">Finding topic chains…</p>';const M=await naveIndex();if(!live())return;closeDlg();
+  const hits=(M.get(vid(b,c,v))||[]);
+  if(!hits.length){B.innerHTML='<p class="mute">Nave\'s Topical Bible has no topic listing this verse. Try a neighbouring verse, or browse the Topical Bible from Home.</p>';return}
+  const seen=new Set();const rows=[];
+  for(const [i,j,k] of hits){const key=i+'.'+j;if(seen.has(key))continue;seen.add(key);const [name,lines]=NAVE[i];const l=lines[j];const refs=l[2];
+    const pv=k>0?rr(refs[k-1]):null,nx=k<refs.length-1?rr(refs[k+1]):null;
+    rows.push(`<div class="xr"><b style="font-family:Figtree">${esc(tcase(name))}</b>${l[1]?` <span class="small mute">· ${esc(sc(l[1]))}</span>`:''}
+    <div class="row" style="margin-top:6px;gap:6px">${pv?`<button class="chip" data-ref="${pv.b}.${pv.c}.${pv.v}">◀ ${esc(rngStr(pv))}</button>`:''}${nx?`<button class="chip" data-ref="${nx.b}.${nx.c}.${nx.v}">${esc(rngStr(nx))} ▶</button>`:''}<button class="chip" data-nvopen="${i}.${j}">Whole chain (${refs.length})</button></div></div>`)}
+  B.innerHTML=`<p class="small mute">${rows.length} topic chain${rows.length===1?'':'s'} pass through this verse (Nave's Topical Bible). Step ◀ ▶ along a chain, or open the whole chain.</p>`+rows.join('')}
+document.addEventListener('click',e=>{const x=e.target.closest('[data-nv],[data-nvl],[data-nvback],[data-nvsee],[data-nvshow],[data-nvopen]');if(!x)return;
+  if(x.dataset.nv!=null)openNaveTopic(+x.dataset.nv);else if(x.dataset.nvl){$('nvQ').value=x.dataset.nvl;$('nvQ').oninput()}else if(x.dataset.nvback)openNave();
+  else if(x.dataset.nvsee){const name=x.dataset.nvsee.toUpperCase().replace(/[.,;]+$/,'').trim();const i=NAVE.findIndex(t=>t[0]===name);if(i>=0)openNaveTopic(i);else openNave(name.split(',')[0])}
+  else if(x.dataset.nvshow)nvShow(x);else if(x.dataset.nvopen){const [i,j]=x.dataset.nvopen.split('.').map(Number);openNaveTopic(i,j)}});
 
 /* ---------- memory verses ---------- */
 function toggleMem(id){const i=U.mem.indexOf(id);if(i>=0)U.mem.splice(i,1);else U.mem.unshift(id);save()}
