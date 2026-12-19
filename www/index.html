@@ -111,6 +111,16 @@ h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 .intro dt{font-weight:600;color:var(--mute);font-size:14px}.intro dd{margin:0}
 .introcard{border:1px solid var(--line);border-left:4px solid var(--gilt);border-radius:12px;padding:12px 14px;margin:0 0 18px;background:var(--soft);font-size:15px}
 .mem{border-top:1px solid var(--line);padding:12px 0}
+.tl{position:relative;margin:10px 0 0;padding-left:22px}
+.tl::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tlx{position:relative;display:block;width:100%;text-align:left;border:0;background:none;padding:10px 0 12px;min-height:44px;border-bottom:1px solid var(--line);border-radius:0}
+.tlx::before{content:"";position:absolute;left:-20px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--rib)}
+.tlx .dt{font:600 12px Figtree;color:var(--rib)}.tlx b{display:block;font:600 17px Literata,serif;margin:2px 0}.tlx span.sm{display:block;font-size:14px;color:var(--mute);line-height:1.4}
+.era h2{font-family:Literata,serif;margin:0}.era .dt{font:600 13px Figtree;color:var(--rib)}
+.era h4{margin:16px 0 4px;font-size:16px}.era p{margin:0 0 8px;line-height:1.65}
+.era .lead{font-size:17px;line-height:1.6;margin:10px 0 4px}
+.olist2{margin:6px 0 10px;padding-left:1.1em}.olist2 li{margin:3px 0}
+.navrow{display:flex;justify-content:space-between;gap:8px;margin-top:18px}.navrow button{flex:1;min-width:0;font-size:14px}
 .mem .tx{font:17px/1.6 Literata,serif;margin:6px 0}
 .votd{background:var(--rib);color:#fff;border-radius:18px;padding:clamp(22px,4vw,40px);position:relative;overflow:hidden}
 .votd::after{content:"";position:absolute;right:28px;top:0;width:14px;height:90px;background:var(--gilt);clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%)}
@@ -389,7 +399,7 @@ body.playing .app{padding-bottom:200px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NAMES="Genesis,Exodus,Leviticus,Numbers,Deuteronomy,Joshua,Judges,Ruth,1 Samuel,2 Samuel,1 Kings,2 Kings,1 Chronicles,2 Chronicles,Ezra,Nehemiah,Esther,Job,Psalms,Proverbs,Ecclesiastes,Song of Solomon,Isaiah,Jeremiah,Lamentations,Ezekiel,Daniel,Hosea,Joel,Amos,Obadiah,Jonah,Micah,Nahum,Habakkuk,Zephaniah,Haggai,Zechariah,Malachi,Matthew,Mark,Luke,John,Acts,Romans,1 Corinthians,2 Corinthians,Galatians,Ephesians,Philippians,Colossians,1 Thessalonians,2 Thessalonians,1 Timothy,2 Timothy,Titus,Philemon,Hebrews,James,1 Peter,2 Peter,1 John,2 John,3 John,Jude,Revelation".split(',');
-const ALIAS={ps:18,psalm:18,song:21,songs:21,sos:21,canticles:21,rev:65,revelations:65,jn:42,jhn:42,mt:39,mk:40,mrk:40,lk:41,phil:49,php:49,phlm:56,phm:56,jas:58,jud:64,judg:6,jdg:6,ezk:25,eze:25};
+const ALIAS={'1kgs':10,'2kgs':11,'1kg':10,'2kg':11,'1kgdms':10,'2kgdms':11,'1jn':61,'2jn':62,'3jn':63,'1jo':61,'2jo':62,'3jo':63,'1pt':59,'2pt':60,'1th':51,'2th':52,'1tm':53,'2tm':54,'1sm':8,'2sm':9,'1ch':12,'2ch':13,'eccles':20,'qoh':20,'cant':21,'sng':21,'jud':64,'jdgs':6,'nm':3,'dt':4,'lv':2,'ex':1,'gn':0,'pss':18,'prv':19,'zec':37,'zep':35,'hb':34,'jl':28,'am':29,'mi':32,'na':33,'hg':36,'ml':38,ps:18,psalm:18,song:21,songs:21,sos:21,canticles:21,rev:65,revelations:65,jn:42,jhn:42,mt:39,mk:40,mrk:40,lk:41,phil:49,php:49,phlm:56,phm:56,jas:58,jud:64,judg:6,jdg:6,ezk:25,eze:25};
 const TRN={KJV:'King James Version',BSB:'Berean Standard Bible',ASV:'American Standard Version',YLT:"Young's Literal",Darby:'Darby',Webster:'Webster',AKJV:'American King James',BBE:'Bible in Basic English',Geneva1599:'Geneva Bible 1599',Rotherham:'Rotherham Emphasized'};
 const gw=(r,v="NKJV")=>`https://www.biblegateway.com/passage/?search=${encodeURIComponent(r.replace(/[–—]/g,"-"))}&version=${v}`;
 const EXT=['NKJV','NIV','ESV','NASB','NLT','AMP','CSB','NRSVUE','MSG','CEB','HCSB','LSB'];
@@ -590,7 +600,8 @@ async function renderToday(){if(!META)return;const now=new Date();const hr=now.g
 
 /* ---------- home tools ---------- */
 const SV_ICON=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const TOOLS=[['books','Books of the Bible','Introductions to all 66 books','<path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="m16 5 3.8-1 2.2 15.5-3.8 1z"/>'],
+const TOOLS=[['history','Bible History','From Abraham and the Exodus to Jesus and the early Church','<path d="M4 21h16M5 21V10M19 21V10M9 21V10M15 21V10"/><path d="M3 10h18L12 3z"/>'],
+['books','Books of the Bible','Introductions and history of all 66 books','<path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="m16 5 3.8-1 2.2 15.5-3.8 1z"/>'],
 ['topics','Topical index','Key verses on 26 subjects','<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="m20.5 18.5 1.5 1.5"/>'],
 ['search','Concordance','Words and Strong\'s numbers','<circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5-5"/>'],
 ['svc','Service notes','Date, topic, scriptures, notes','<rect x="4.5" y="3" width="13" height="18" rx="2"/><path d="M8 8h6M8 12h6M8 16h3"/>'],
@@ -600,7 +611,7 @@ const TOOLS=[['books','Books of the Bible','Introductions to all 66 books','<pat
 ['tw','LCG Outreach Ministry','Videos, booklets, sermons','<rect x="3" y="5" width="18" height="13" rx="3"/><path d="m10.5 9 4 2.5-4 2.5z"/>']];
 $('tools').innerHTML=TOOLS.map(([k,t,d,ic])=>`<button class="tool" data-tool="${k}">${SV_ICON(ic)}<b>${t}</b><span>${d}</span></button>`).join('');
 $('tools').addEventListener('click',e=>{const t=e.target.closest('[data-tool]');if(!t)return;const k=t.dataset.tool;
-  if(k==='books')openBooks();else if(k==='topics')openTopics();else if(k==='mem')openMem();else if(k==='ask'){$('askQ').scrollIntoView({block:'center'});$('askQ').focus()}else show(k)});
+  if(k==='history')openHistory();else if(k==='books')openBooks();else if(k==='topics')openTopics();else if(k==='mem')openMem();else if(k==='ask'){$('askQ').scrollIntoView({block:'center'});$('askQ').focus()}else show(k)});
 $('hGo').onsubmit=e=>{e.preventDefault();const q=$('hQ').value.trim();if(!q)return;const r=parseRef(q);if(r){go(r.b,r.c,r.v,!!r.v);return}show('search');$('sQ').value=q;$('sForm').requestSubmit()};
 function renderHomeSvc(){const L=(U.svc||[]).filter(n=>!n.arch).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.ts-a.ts).slice(0,3);$('hSvc').innerHTML=L.length?L.map(n=>`<div class="it"><div><b>${esc(n.topic||'Untitled')}</b><span class="small mute">${esc(new Date(n.date+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))}</span></div><button class="chip" data-hsvc="${esc(n.id)}">Open</button></div>`).join(''):'<p class="small mute">Notes you take in service appear here.</p>'}
 $('hSvc').addEventListener('click',e=>{const o=e.target.closest('[data-hsvc]');if(!o)return;const n=U.svc.find(x=>x.id===o.dataset.hsvc);if(n){show('svc');svcOpen(n);renderSvcList()}});
@@ -609,11 +620,14 @@ $('hSvcNew').onclick=()=>{show('svc');svcNewNote();renderSvcList();$('svcTopic')
 /* ---------- study data: books & topics ---------- */
 let STUDY=null;getJSON('study.json').then(d=>{STUDY=d;if(S.view==='read'&&S.c===1)renderChapter()}).catch(()=>{});
 async function openBooks(){if(!STUDY)STUDY=await getJSON('study.json');const sec=(a,z,t)=>`<h3 style="margin-top:14px">${t}</h3><div class="bk">${NAMES.slice(a,z).map((n,i)=>`<button data-intro="${a+i}">${n}</button>`).join('')}</div>`;
-  openDlg(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Books of the Bible</h2><button data-close>Close</button></div><p class="small mute">Tap a book for its introduction.</p>${sec(0,39,'Old Testament')}${sec(39,66,'New Testament')}`)}
+  openDlg(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Books of the Bible</h2><button data-close>Close</button></div><p class="small mute">Tap a book for its introduction, historical setting and outline. <button class="ref" data-hist="1">See the Bible History timeline →</button></p>${sec(0,39,'Old Testament')}${sec(39,66,'New Testament')}`)}
 async function openIntro(b){if(!STUDY)STUDY=await getJSON('study.json');const [a,d,t,k,sm]=STUDY.intro[b];const kr=parseRange(k);let kt='';if(kr){try{kt=(await rngText(kr)).map(x=>x[2]).join(' ')}catch(e){}}
   openDlg(`<div class="intro"><div class="row" style="justify-content:space-between"><h2 style="margin:0;font-family:Literata,serif">${esc(NAMES[b])}</h2><button data-close>Close</button></div>
   <p style="font-size:17px">${esc(sm)}</p><dl><dt>Theme</dt><dd>${esc(t)}</dd><dt>Written by</dt><dd>${esc(a)}</dd><dt>Date</dt><dd>${esc(d)}</dd><dt>Chapters</dt><dd>${META.books[b][1].length}</dd><dt>Testament</dt><dd>${b<39?'Old':'New'}</dd></dl>
   <div class="scr"><b>Key verse · ${kr?`<button class="ref" data-ref="${kr.b}.${kr.c}.${kr.v}">${esc(rngStr(kr))}</button>`:esc(k)}</b><div class="tx">${esc(kt)}</div></div>
+  ${STUDY.bh?`<h4 style="margin:16px 0 4px">Historical setting</h4><p style="line-height:1.65;margin:0 0 6px">${esc(STUDY.bh[b][0])}</p>
+  <h4 style="margin:14px 0 4px">Outline</h4><ul class="olist2">${STUDY.bh[b][1].map(o=>{const m=o.match(/^([^:]+):\s*(.*)$/);return`<li>${m?`<b>${esc(m[1])}</b> ${esc(m[2])}`:esc(o)}</li>`}).join('')}</ul>
+  ${(()=>{const e=(STUDY.history||[]).find(h=>h.id===STUDY.bh[b][2]);return e?`<button class="chip" data-era="${e.id}" style="margin:4px 0 12px">History: ${esc(e.t)} →</button>`:''})()}`:''}
   <p class="small mute">Authors and dates follow traditional views; scholars differ on some.</p>
   <div class="row"><button data-ref="${b}.1.0">Start reading ${esc(NAMES[b])}</button><button class="chip" data-askbook="${b}">Ask Claude for an outline</button></div></div>`)}
 async function openTopics(){if(!STUDY)STUDY=await getJSON('study.json');openDlg(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Topical index</h2><button data-close>Close</button></div><p class="small mute">Key verses on each subject.</p><div class="chips">${Object.keys(STUDY.topics).map(t=>`<button class="chip" data-topic="${esc(t)}">${esc(t)}</button>`).join('')}</div>`)}
@@ -627,6 +641,28 @@ $('dlgBox').addEventListener('click',e=>{const x=e.target.closest('[data-intro],
   else if(x.dataset.memrm){toggleMem(+x.dataset.memrm);openMem()}else if(x.dataset.memstep){const el=x.closest('.mem');const st=((+el.dataset.st||0)+1)%3;el.dataset.st=st;memRender(el)}});
 document.addEventListener('click',e=>{const i=e.target.closest('#chText [data-intro]');if(i)openIntro(+i.dataset.intro)});
 $('aboutBk').onclick=()=>openIntro(S.b);
+
+
+/* ---------- Bible history ---------- */
+async function needStudy(){if(!STUDY)STUDY=await getJSON('study.json');return STUDY}
+async function openHistory(){const S2=await needStudy();
+  openDlg(`<div class="era"><div class="row" style="justify-content:space-between"><h2>Bible History</h2><button data-close>Close</button></div>
+  <p class="lead">The story of ancient Israel from Abraham, through the Exodus, the kings, the exile and the years between the Testaments, to the Holy Land in Jesus' day and the early Church.</p>
+  <p class="small mute">Dates follow the traditional chronology drawn from the Bible itself. Scholars differ on some, and where it matters the page says so.</p>
+  <div class="tl">${S2.history.map(e=>`<button class="tlx" data-era="${e.id}"><span class="dt">${esc(e.d)}</span><b>${esc(e.t)}</b><span class="sm">${esc(e.s.split('. ')[0])}.</span></button>`).join('')}</div></div>`)}
+async function openEra(id){const S2=await needStudy();const i=S2.history.findIndex(e=>e.id===id);const e=S2.history[i];if(!e)return;
+  openDlg('<p class="loading">Opening…</p>');
+  const refs=e.r.map(parseRange).filter(Boolean);const vt=await Promise.all(refs.map(async r=>{let x=[];try{x=await rngText(r)}catch(er){}return`<div class="xr"><button class="ref" data-ref="${r.b}.${r.c}.${r.v}">${esc(rngStr(r))}</button><div>${esc(x.map(y=>y[2]).join(' '))}</div></div>`}));
+  const pv=S2.history[i-1],nx=S2.history[i+1];
+  openDlg(`<div class="era"><div class="row" style="justify-content:space-between"><button class="chip" data-hist="1">← Timeline</button><button data-close>Close</button></div>
+  <div class="dt" style="margin-top:12px">${esc(e.d)}</div><h2>${esc(e.t)}</h2><p class="lead">${esc(e.s)}</p>
+  ${e.x.map(([h,t])=>`<h4>${esc(h)}</h4><p>${esc(t)}</p>`).join('')}
+  <h4>Key people</h4><div class="chips">${e.p.map(n=>`<span class="chip" style="display:inline-flex;align-items:center;cursor:default">${esc(n)}</span>`).join('')}</div>
+  <h4>Books from this period</h4><div class="chips">${e.b.map(b=>`<button class="chip" data-intro="${b}">${esc(NAMES[b])}</button>`).join('')}</div>
+  <h4>Key scriptures <span class="small mute">(${esc(S.tr)})</span></h4>${vt.join('')}
+  <div class="navrow">${pv?`<button data-era="${pv.id}">← ${esc(pv.t)}</button>`:'<span></span>'}${nx?`<button data-era="${nx.id}">${esc(nx.t)} →</button>`:'<span></span>'}</div></div>`);
+  $('dlgBox').scrollTop=0}
+$('dlgBox').addEventListener('click',e=>{const x=e.target.closest('[data-era],[data-hist]');if(!x)return;if(x.dataset.era)openEra(x.dataset.era);else openHistory()});
 
 /* ---------- memory verses ---------- */
 function toggleMem(id){const i=U.mem.indexOf(id);if(i>=0)U.mem.splice(i,1);else U.mem.unshift(id);save()}
