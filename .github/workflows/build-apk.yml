@@ -16,11 +16,15 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - name: Install
         run: npm install
+      - name: List the files the app can update by itself
+        run: python3 tools/manifest.py ${{ github.run_number }} ${{ github.sha }} ${{ github.repository }}
       - name: Create Android project
         run: |
           npx cap add android
           npx capacitor-assets generate --android --iconBackgroundColor '#124e82' --splashBackgroundColor '#124e82' --splashBackgroundColorDark '#124e82'
           npx cap sync android
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          grep version android/app/build.gradle
       - name: Use the app's permanent signing key
         run: |
           cat >> android/app/build.gradle <<'GRADLE'
@@ -44,11 +48,17 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../Selah.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../LCG-Study-Bible.apk
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: LCG Study Bible build ${{ github.run_number }}
-          files: Selah.apk
+          files: LCG-Study-Bible.apk
           make_latest: true
+      - name: Tell installed apps about this version
+        run: |
+          mkdir /tmp/live && cp www/update.json /tmp/live/ && cd /tmp/live
+          git init -q -b live && git add update.json
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Build ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" live
