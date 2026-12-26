@@ -353,7 +353,7 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 <aside class="study" id="study" aria-label="Verse study">
   <div class="sh"><div class="row"><h3 id="stRef">John 3:16</h3><button id="stClose" aria-label="Close study panel">✕</button></div>
     <div class="vt" id="stText"></div>
-    <div class="acts2"><button class="sw" data-h="1" style="background:#f5dd5a" aria-label="Yellow highlight"></button><button class="sw" data-h="2" style="background:#8fd18a" aria-label="Green highlight"></button><button class="sw" data-h="3" style="background:#86b5f0" aria-label="Blue highlight"></button><button class="sw" data-h="4" style="background:#f09aac" aria-label="Pink highlight"></button><button data-h="0">Clear</button><button id="bmBtn">Bookmark</button><button id="copyBtn">Copy</button><button id="noteBtn">Note</button><button id="memBtn">Memorize</button><button id="listenHere">Listen from here</button></div>
+    <div class="acts2"><button class="sw" data-h="1" style="background:#f5dd5a" aria-label="Yellow highlight"></button><button class="sw" data-h="2" style="background:#8fd18a" aria-label="Green highlight"></button><button class="sw" data-h="3" style="background:#86b5f0" aria-label="Blue highlight"></button><button class="sw" data-h="4" style="background:#f09aac" aria-label="Pink highlight"></button><button data-h="0">Clear</button><button id="bmBtn">Bookmark</button><button id="shareBtn">Share</button><button id="copyBtn">Copy</button><button id="noteBtn">Note</button><button id="memBtn">Memorize</button><button id="listenHere">Listen from here</button></div>
     <div id="noteBox" class="hide" style="margin-top:8px"><textarea id="noteIn" rows="3" placeholder="Your note on this verse"></textarea><div class="row" style="margin-top:6px"><button id="noteSave">Save note</button><span class="small mute" id="noteMsg"></span></div></div>
   </div>
   <div class="stabs" role="tablist" id="stTabs">
@@ -522,6 +522,13 @@ function closeStudy(){$('app').classList.remove('study-open');S.sel=null;documen
 $('stClose').onclick=closeStudy;
 document.querySelector('.acts2').addEventListener('click',async e=>{const h=e.target.closest('[data-h]');if(!h||!S.sel)return;const id=vid(S.b,S.c,S.sel);const n=+h.dataset.h;if(n)U.hl[id]=n;else delete U.hl[id];save();const el=document.querySelector(`.v[data-v="${S.sel}"]`);if(el){el.classList.remove('h1','h2','h3','h4');if(n)el.classList.add('h'+n)}});
 $('bmBtn').onclick=()=>{const id=vid(S.b,S.c,S.sel);const i=U.bm.indexOf(id);if(i>=0)U.bm.splice(i,1);else U.bm.unshift(id);save();$('bmBtn').textContent=i>=0?'Bookmark':'Bookmarked ✓';renderToday()};
+$('shareBtn').onclick=async()=>{const ref=$('stRef').textContent,txt=`"${$('stText').textContent}"\n— ${ref} (${S.tr})`;const b=$('shareBtn');
+  try{const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
+    if(P){await P.share({title:ref,text:txt,dialogTitle:'Share '+ref});return}
+    if(navigator.share){await navigator.share({title:ref,text:txt});return}
+    await navigator.clipboard.writeText(txt);b.textContent='Copied, paste to share'}
+  catch(e){if(e&&(e.name==='AbortError'||/cancel/i.test(e.message||'')))return;try{await navigator.clipboard.writeText(txt);b.textContent='Copied, paste to share'}catch(er){b.textContent='Share blocked'}}
+  setTimeout(()=>b.textContent='Share',2000)};
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(`"${$('stText').textContent}" — ${$('stRef').textContent} (${S.tr})`);$('copyBtn').textContent='Copied'}catch(e){$('copyBtn').textContent='Copy blocked'}setTimeout(()=>$('copyBtn').textContent='Copy',1500)};
 $('noteBtn').onclick=()=>{$('noteBox').classList.toggle('hide');$('noteIn').focus()};
 $('noteSave').onclick=()=>{const id=vid(S.b,S.c,S.sel),t=$('noteIn').value.trim();if(t)U.notes[id]={t,ts:Date.now()};else delete U.notes[id];save();$('noteMsg').textContent=t?'Saved':'Note removed';renderChapter()};
