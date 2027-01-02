@@ -227,7 +227,7 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
       <label>Topic<input id="svcTopic" placeholder="e.g. Walking by faith"></label>
       <h3>Scriptures</h3>
       <p class="small mute" style="margin:0">Type a reference as it is read out (John 3:16, Rom 8:28-30, Psalm 23). It is saved as a link: tap it to read the passage, or open it in NKJV.</p>
-      <form class="sform" id="svcRefForm"><input id="svcRef" placeholder="Add a scripture" autocomplete="off"><button>Add</button></form>
+      <form class="sform" id="svcRefForm"><input id="svcRef" placeholder="e.g. John 1:3-4; 11; 16" autocomplete="off"><button>Add</button></form>
       <p class="small" id="svcRefMsg" style="margin:0;color:var(--rib)"></p>
       <div id="svcScr"></div>
       <label>Notes<textarea id="svcBody" rows="8" placeholder="Main points, quotes, things to study later…"></textarea></label>
@@ -590,7 +590,7 @@ async function openLex(sn){openDlg('<p class="loading">Opening the lexicon…</p
 let SR={hits:[],n:0,rx:null};
 async function loadAll(t,books,status){let done=0;await Promise.all(books.map(b=>book(t,b).then(()=>{done++;status(done,books.length)})))}
 $('sForm').onsubmit=async e=>{e.preventDefault();const q=$('sQ').value.trim();if(!q)return;
-  const r=parseRef(q);if(r){go(r.b,r.c,r.v,!!r.v);return}
+  const r=parseRef(q);if(r){go(r.b,r.c,r.v,!!r.v);return}if(openTyped(q))return;
   $('sLex').innerHTML='';$('sDist').innerHTML='';$('sRes').innerHTML='';$('sMore').classList.add('hide');
   const sm=q.toUpperCase().match(/^([HG])0*(\d+)$/);if(sm){openLex(sm[1]+sm[2]);return}
   const scope=$('sScope').value,mode=$('sMode').value;
@@ -658,7 +658,7 @@ const TOOLS=[['history','Bible History','From Abraham and the Exodus to Jesus an
 $('tools').innerHTML=TOOLS.map(([k,t,d,ic])=>`<button class="tool" data-tool="${k}">${SV_ICON(ic)}<b>${t}</b><span>${d}</span></button>`).join('');
 $('tools').addEventListener('click',e=>{const t=e.target.closest('[data-tool]');if(!t)return;const k=t.dataset.tool;
   if(k==='history')openHistory();else if(k==='nave')openNave();else if(k==='books')openBooks();else if(k==='topics')openTopics();else if(k==='mem')openMem();else if(k==='sermon'){show('sermon');renderSermonList()}else if(k==='ask'){$('askQ').scrollIntoView({block:'center'});$('askQ').focus()}else show(k)});
-$('hGo').onsubmit=e=>{e.preventDefault();const q=$('hQ').value.trim();if(!q)return;const r=parseRef(q);if(r){go(r.b,r.c,r.v,!!r.v);return}show('search');$('sQ').value=q;$('sForm').requestSubmit()};
+$('hGo').onsubmit=e=>{e.preventDefault();const q=$('hQ').value.trim();if(!q)return;const r=parseRef(q);if(r){go(r.b,r.c,r.v,!!r.v);return}if(openTyped(q))return;show('search');$('sQ').value=q;$('sForm').requestSubmit()};
 function renderHomeSvc(){const L=(U.svc||[]).filter(n=>!n.arch).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.ts-a.ts).slice(0,3);$('hSvc').innerHTML=L.length?L.map(n=>`<div class="it"><div><b>${esc(n.topic||'Untitled')}</b><span class="small mute">${esc(new Date(n.date+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))}</span></div><button class="chip" data-hsvc="${esc(n.id)}">Open</button></div>`).join(''):'<p class="small mute">Notes you take in service appear here.</p>'}
 $('hSvc').addEventListener('click',e=>{const o=e.target.closest('[data-hsvc]');if(!o)return;const n=U.svc.find(x=>x.id===o.dataset.hsvc);if(n){show('svc');svcOpen(n);renderSvcList()}});
 $('hSvcNew').onclick=()=>{show('svc');svcNewNote();renderSvcList();$('svcTopic').focus()};
@@ -914,28 +914,36 @@ function parseRange(q){const m=q.trim().replace(/[–—]/g,'-').match(/^(.*?)\s
 
 function cleanRef(p){return p.replace(/[–—]/g,'-').replace(/^\s*(st\.?|saint)\s+/i,'').replace(/[.\s:;,]+$/,'').replace(/\s*([:.-])\s*/g,'$1').trim()}
 function parseRefList(q){const out=[],bad=[];let ctx=null;
-  const parts=q.replace(/\band\b|&/gi,',').split(/[;,\n]+/).map(cleanRef).filter(Boolean);
+  const parts=q.replace(/\betc\b\.?/gi,'').replace(/\band\b|&/gi,',').split(/[;,\n]+/).map(cleanRef).filter(Boolean);
   for(const p of parts){let r=null;
-    if(/^\d+(-\d+)?$/.test(p)&&ctx){// verse(s) in the same chapter
-      const [v,v2]=p.split('-').map(Number);r=parseRange(`${NAMES[ctx.b]} ${ctx.c}:${v}${v2?'-'+v2:''}`)}
+    if(/^\d+$/.test(p)&&ctx&&ctx.whole)r=parseRange(`${NAMES[ctx.b]} ${p}`);// "Psalm 23, 24": another chapter
+    else if(/^\d+(-\d+)?$/.test(p)&&ctx){// more verses from the same chapter stay in one entry
+      const [v,v2]=p.split('-').map(Number);r=parseRange(`${NAMES[ctx.b]} ${ctx.c}:${v}${v2?'-'+v2:''}`);
+      const L=out[out.length-1];if(r&&L&&L.b===r.b&&L.c===r.c&&L.c2===L.c){const g=L.more&&L.more.length?L.more[L.more.length-1]:null,end=g?g[1]:L.v2;
+        if(r.v===end+1){if(g)g[1]=r.v2;else L.v2=r.v2}else(L.more=L.more||[]).push([r.v,r.v2]);continue}}
     else if(/^\d+:\d+(-\d+(:\d+)?)?$/.test(p)&&ctx){r=parseRange(`${NAMES[ctx.b]} ${p}`)}
     else r=parseRange(p);
-    if(r){const L=out[out.length-1];if(L&&L.b===r.b&&L.c2===r.c&&L.c===r.c&&r.c2===r.c&&r.v===L.v2+1&&!(r.v===1&&r.v2===META.books[r.b][1][r.c-1]&&!/:/.test(p)))L.v2=r.v2;else out.push(r);ctx={b:r.b,c:r.c2}}
+    if(r){const L=out[out.length-1];if(L&&!L.more&&L.b===r.b&&L.c2===r.c&&L.c===r.c&&r.c2===r.c&&r.v===L.v2+1&&!(r.v===1&&r.v2===META.books[r.b][1][r.c-1]&&!/:/.test(p)))L.v2=r.v2;else out.push(r);ctx={b:r.b,c:r.c2,whole:!/:/.test(p)&&META.books[r.b][1].length>1}}
     else bad.push(p)}
   return{out,bad}}
-const rngStr=r=>`${NAMES[r.b]} ${r.c}${r.v===1&&r.c2===r.c&&r.v2===META.books[r.b][1][r.c-1]?'':':'+r.v+(r.c2!==r.c?'–'+r.c2+':'+r.v2:r.v2!==r.v?'–'+r.v2:'')}`;
-async function rngText(r){const cs=[];for(let c=r.c;c<=r.c2;c++)cs.push(c);const bk=await book(S.tr,r.b,cs);const out=[];for(let c=r.c;c<=r.c2;c++){const a=c===r.c?r.v:1,z=c===r.c2?r.v2:bk[c-1].length;for(let v=a;v<=z;v++)out.push([c,v,bk[c-1][v-1]||''])}return out}
+const rngStr=r=>`${NAMES[r.b]} ${r.c}${r.v===1&&r.c2===r.c&&r.v2===META.books[r.b][1][r.c-1]?'':':'+r.v+(r.c2!==r.c?'–'+r.c2+':'+r.v2:r.v2!==r.v?'–'+r.v2:'')}${(r.more||[]).map(([a,z])=>', '+a+(z!==a?'–'+z:'')).join('')}`;
+async function rngText(r){const cs=[];for(let c=r.c;c<=r.c2;c++)cs.push(c);const bk=await book(S.tr,r.b,cs);const out=[];for(let c=r.c;c<=r.c2;c++){const a=c===r.c?r.v:1,z=c===r.c2?r.v2:bk[c-1].length;for(let v=a;v<=z;v++)out.push([c,v,bk[c-1][v-1]||''])}for(const [a,z] of r.more||[])for(let v=a;v<=z;v++)out.push([r.c,v,bk[r.c-1][v-1]||'']);return out}
 function svcSave(){if(!SV)return;SV.ts=Date.now();if(!Array.isArray(U.svc))U.svc=[];const i=U.svc.findIndex(x=>x.id===SV.id);if(i<0)U.svc.unshift(SV);else U.svc[i]=SV;save();svcStamp();renderSvcList();renderHomeSvc()}
 function svcStamp(){if(!SV)return;const inList=(U.svc||[]).some(x=>x.id===SV.id);$('svcSaved').textContent=inList?`${SV.arch?'Archived':'Saved'} · ${new Date(SV.ts).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}`:'New notes. Saved automatically as you type.';$('svcArch').textContent=SV.arch?'Restore':'Archive';$('svcArch').disabled=!inList}
 function svcOpen(n){SV=n;$('svcDate').value=n.date;$('svcTopic').value=n.topic||'';$('svcBody').value=n.body||'';$('svcRefMsg').textContent='';renderSvcScr();svcStamp()}
 function svcNewNote(){svcOpen({id:Date.now().toString(36),date:ymd(new Date()),topic:'',refs:[],body:'',ts:Date.now()})}
 function renderSvcScr(){const el=$('svcScr');if(!SV.refs.length){el.innerHTML='<p class="small mute">No scriptures yet.</p>';return}
   el.innerHTML='<div class="chips scrl">'+SV.refs.map((r,i)=>`<span class="sref"><button class="ref" data-pass="${i}">${esc(rngStr(r))}</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(rngStr(r))}">×</button></span>`).join('')+'</div>'}
-async function openPassage(r){openDlg('<p class="loading">Opening…</p>');let t=[];try{t=await rngText(r)}catch(e){}const multi=r.c!==r.c2,ref=rngStr(r);
-  openDlg(`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-family:Literata,serif">${esc(ref)}</h2><button data-close>Close</button></div>
-  <p class="small mute">${esc(TRN[S.tr])} · change the translation at the top of the app</p>
-  <div class="scr"><div class="tx">${t.map(([c,v,x])=>`<sup>${multi?c+':':''}${v}</sup>${esc(x)}`).join(' ')}</div></div>
-  <div class="row" style="margin-top:12px"><a class="btnlink" href="${gw(ref)}" target="_blank" rel="noopener">Read in NKJV</a><button data-ref="${r.b}.${r.c}.${r.v}">Open in Bible</button></div>`)}
+async function openPassage(x){const rs=[].concat(x);openDlg('<p class="loading">Opening…</p>');
+  const parts=await Promise.all(rs.map(async r=>{let t=[];try{t=await rngText(r)}catch(e){}const multi=r.c!==r.c2,ref=rngStr(r);let last=null;
+    const tx=t.map(([c,v,y])=>{const gap=r.more&&last!=null&&v!==last+1;last=v;return`${gap?'<br>':''}<sup>${multi?c+':':''}${v}</sup>${esc(y)}`}).join(' ');
+    return[ref,`<div class="scr"><div class="tx">${tx}</div></div>
+  <div class="row" style="margin-top:12px"><a class="btnlink" href="${gw(ref)}" target="_blank" rel="noopener">Read in NKJV</a><button data-ref="${r.b}.${r.c}.${r.v}">Open in Bible</button></div>`]}));
+  const H=t=>`<h2 style="margin:0;font-family:Literata,serif">${esc(t)}</h2>`;
+  openDlg(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap">${H(parts[0][0])}<button data-close>Close</button></div>
+  <p class="small mute">${esc(TRN[S.tr])} · change the translation at the top of the app</p>${parts.map(([t,h],i)=>(i?`<div style="margin-top:22px">${H(t)}</div>`:'')+h).join('')}`)}
+/* "John 1:3-4; 11; 16" typed in the Home or Search box */
+function openTyped(q){if(!/\d\s*[:.]\s*\d/.test(q)||!META)return false;const {out,bad}=parseRefList(q);if(!out.length||bad.length)return false;openPassage(out);return true}
 let svcWhich='saved';
 function renderSvcList(){const all=U.svc||[];const q=($('svcFind').value||'').trim().toLowerCase();
   let L=all.filter(n=>svcWhich==='arch'?!!n.arch:!n.arch);
