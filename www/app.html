@@ -208,6 +208,7 @@ mark{background:light-dark(#fff1a8,#5b4c12);color:inherit;border-radius:2px}
 .scr .rh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .scr .rh b{color:var(--rib)}
 .scr .tx{font:17px/1.65 Literata,serif}
+.vsep{border:0;border-top:1px solid var(--line);margin:10px 0}
 .scr .tx sup{font:600 11px Figtree;color:var(--rib);margin:0 3px 0 4px}
 .sref{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:22px;padding:2px 4px 2px 14px;background:var(--soft)}
 .sref .ref{font:600 16px Literata,serif;min-height:40px}
@@ -919,15 +920,14 @@ function parseRefList(q){const out=[],bad=[];let ctx=null;
     if(/^\d+$/.test(p)&&ctx&&ctx.whole)r=parseRange(`${NAMES[ctx.b]} ${p}`);// "Psalm 23, 24": another chapter
     else if(/^\d+(-\d+)?$/.test(p)&&ctx){// more verses from the same chapter stay in one entry
       const [v,v2]=p.split('-').map(Number);r=parseRange(`${NAMES[ctx.b]} ${ctx.c}:${v}${v2?'-'+v2:''}`);
-      const L=out[out.length-1];if(r&&L&&L.b===r.b&&L.c===r.c&&L.c2===L.c){const g=L.more&&L.more.length?L.more[L.more.length-1]:null,end=g?g[1]:L.v2;
-        if(r.v===end+1){if(g)g[1]=r.v2;else L.v2=r.v2}else(L.more=L.more||[]).push([r.v,r.v2]);continue}}
+      const L=out[out.length-1];if(r&&L&&L.b===r.b&&L.c===r.c&&L.c2===L.c){(L.more=L.more||[]).push([r.v,r.v2]);continue}}
     else if(/^\d+:\d+(-\d+(:\d+)?)?$/.test(p)&&ctx){r=parseRange(`${NAMES[ctx.b]} ${p}`)}
     else r=parseRange(p);
     if(r){const L=out[out.length-1];if(L&&!L.more&&L.b===r.b&&L.c2===r.c&&L.c===r.c&&r.c2===r.c&&r.v===L.v2+1&&!(r.v===1&&r.v2===META.books[r.b][1][r.c-1]&&!/:/.test(p)))L.v2=r.v2;else out.push(r);ctx={b:r.b,c:r.c2,whole:!/:/.test(p)&&META.books[r.b][1].length>1}}
     else bad.push(p)}
   return{out,bad}}
 const rngStr=r=>`${NAMES[r.b]} ${r.c}${r.v===1&&r.c2===r.c&&r.v2===META.books[r.b][1][r.c-1]?'':':'+r.v+(r.c2!==r.c?'–'+r.c2+':'+r.v2:r.v2!==r.v?'–'+r.v2:'')}${(r.more||[]).map(([a,z])=>', '+a+(z!==a?'–'+z:'')).join('')}`;
-async function rngText(r){const cs=[];for(let c=r.c;c<=r.c2;c++)cs.push(c);const bk=await book(S.tr,r.b,cs);const out=[];for(let c=r.c;c<=r.c2;c++){const a=c===r.c?r.v:1,z=c===r.c2?r.v2:bk[c-1].length;for(let v=a;v<=z;v++)out.push([c,v,bk[c-1][v-1]||''])}for(const [a,z] of r.more||[])for(let v=a;v<=z;v++)out.push([r.c,v,bk[r.c-1][v-1]||'']);return out}
+async function rngText(r){const cs=[];for(let c=r.c;c<=r.c2;c++)cs.push(c);const bk=await book(S.tr,r.b,cs);const out=[];for(let c=r.c;c<=r.c2;c++){const a=c===r.c?r.v:1,z=c===r.c2?r.v2:bk[c-1].length;for(let v=a;v<=z;v++)out.push([c,v,bk[c-1][v-1]||''])}for(const [a,z] of r.more||[])for(let v=a;v<=z;v++)out.push([r.c,v,bk[r.c-1][v-1]||'',v===a]);return out}
 function svcSave(){if(!SV)return;SV.ts=Date.now();if(!Array.isArray(U.svc))U.svc=[];const i=U.svc.findIndex(x=>x.id===SV.id);if(i<0)U.svc.unshift(SV);else U.svc[i]=SV;save();svcStamp();renderSvcList();renderHomeSvc()}
 function svcStamp(){if(!SV)return;const inList=(U.svc||[]).some(x=>x.id===SV.id);$('svcSaved').textContent=inList?`${SV.arch?'Archived':'Saved'} · ${new Date(SV.ts).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}`:'New notes. Saved automatically as you type.';$('svcArch').textContent=SV.arch?'Restore':'Archive';$('svcArch').disabled=!inList}
 function svcOpen(n){SV=n;$('svcDate').value=n.date;$('svcTopic').value=n.topic||'';$('svcBody').value=n.body||'';$('svcRefMsg').textContent='';renderSvcScr();svcStamp()}
@@ -935,8 +935,8 @@ function svcNewNote(){svcOpen({id:Date.now().toString(36),date:ymd(new Date()),t
 function renderSvcScr(){const el=$('svcScr');if(!SV.refs.length){el.innerHTML='<p class="small mute">No scriptures yet.</p>';return}
   el.innerHTML='<div class="chips scrl">'+SV.refs.map((r,i)=>`<span class="sref"><button class="ref" data-pass="${i}">${esc(rngStr(r))}</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(rngStr(r))}">×</button></span>`).join('')+'</div>'}
 async function openPassage(x){const rs=[].concat(x);openDlg('<p class="loading">Opening…</p>');
-  const parts=await Promise.all(rs.map(async r=>{let t=[];try{t=await rngText(r)}catch(e){}const multi=r.c!==r.c2,ref=rngStr(r);let last=null;
-    const tx=t.map(([c,v,y])=>{const gap=r.more&&last!=null&&v!==last+1;last=v;return`${gap?'<br>':''}<sup>${multi?c+':':''}${v}</sup>${esc(y)}`}).join(' ');
+  const parts=await Promise.all(rs.map(async r=>{let t=[];try{t=await rngText(r)}catch(e){}const multi=r.c!==r.c2,ref=rngStr(r);
+    const tx=t.map(([c,v,y,split])=>`${split?'<hr class="vsep">':''}<sup>${multi?c+':':''}${v}</sup>${esc(y)}`).join(' ');
     return[ref,`<div class="scr"><div class="tx">${tx}</div></div>
   <div class="row" style="margin-top:12px"><a class="btnlink" href="${gw(ref)}" target="_blank" rel="noopener">Read in NKJV</a><button data-ref="${r.b}.${r.c}.${r.v}">Open in Bible</button></div>`]}));
   const H=t=>`<h2 style="margin:0;font-family:Literata,serif">${esc(t)}</h2>`;
